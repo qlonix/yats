@@ -15,7 +15,7 @@ jobs:
         run: |
           npm install
           npm run build
-      - name: build rust binary in debian i386 container
+      - name: build app + deb in debian i386 container
         run: |
           docker run --rm --platform linux/386 \
             -v "$PWD:/src" -w /src \
@@ -27,13 +27,16 @@ jobs:
                 librsvg2-dev libxdo-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libevdev-dev
               curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal --default-host i686-unknown-linux-gnu
               export PATH="$HOME/.cargo/bin:$PATH"
-              cd src-tauri
-              cargo build --release
-              file target/release/yats
+              cargo install tauri-cli --version "^2.0" --locked -j 2
+              cargo tauri build --bundles deb --config "{\"build\":{\"beforeBuildCommand\":\"\"}}"
+              file src-tauri/target/release/yats
+              ls -la src-tauri/target/release/bundle/deb/
             '
-      - name: Upload artifact
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: YATS-i386-trial
-          path: src-tauri/target/release/yats
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/yats
           if-no-files-found: error
