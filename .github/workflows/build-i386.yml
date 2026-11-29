@@ -1,0 +1,39 @@
+name: "Build i386 (trial)"
+on:
+  workflow_dispatch:
+
+jobs:
+  build-i386:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: build frontend (host, arch-independent)
+        run: |
+          npm install
+          npm run build
+      - name: build rust binary in debian i386 container
+        run: |
+          docker run --rm --platform linux/386 \
+            -v "$PWD:/src" -w /src \
+            i386/debian:bookworm \
+            bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y build-essential curl ca-certificates file pkg-config \
+                libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+                librsvg2-dev libxdo-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libevdev-dev
+              curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+              export PATH="$HOME/.cargo/bin:$PATH"
+              cd src-tauri
+              cargo build --release
+              file target/release/yats
+            '
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YATS-i386-trial
+          path: src-tauri/target/release/yats
+          if-no-files-found: error
