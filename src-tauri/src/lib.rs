@@ -6,7 +6,7 @@ mod touchpad_monitor;
 use crate::config::AppConfig;
 use crate::keyboard_hook::{KeyboardHook, CURVE_MONITORING, CURVE_MONITORING_LOCK, IS_PAUSED};
 use crate::platform::SystemInfo;
-use crate::touchpad_monitor::TouchpadMonitor;
+use crate::touchpad_monitor::{ShellCallbacks, TouchpadMonitor};
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::PathBuf;
@@ -97,7 +97,6 @@ fn get_config(config: tauri::State<'_, Arc<RwLock<AppConfig>>>) -> AppConfig {
 
 #[tauri::command]
 fn set_config(
-    app: tauri::AppHandle,
     config: tauri::State<'_, Arc<RwLock<AppConfig>>>,
     monitor: tauri::State<'_, Arc<TouchpadMonitor>>,
     new_config: AppConfig,
@@ -120,7 +119,7 @@ fn set_config(
         Ordering::SeqCst,
     );
 
-    new_config.save(&app).map_err(|e| e.to_string())
+    new_config.save().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -255,10 +254,10 @@ pub fn run() {
     let config = Arc::new(RwLock::new(AppConfig::default()));
     let config_clone = Arc::clone(&config);
 
-    let shared_handle = Arc::new(Mutex::new(None));
-    let shared_handle_clone = Arc::clone(&shared_handle);
+    let shared_shell = Arc::new(Mutex::new(None));
+    let shared_shell_clone = Arc::clone(&shared_shell);
 
-    let monitor = Arc::new(TouchpadMonitor::new(Arc::clone(&shared_handle)));
+    let monitor = Arc::new(TouchpadMonitor::new(Arc::clone(&shared_shell)));
     let monitor_clone = Arc::clone(&monitor);
 
     tauri::Builder::default()
@@ -292,7 +291,7 @@ pub fn run() {
             get_app_version
         ])
         .setup(move |app| {
-            let mut log_dir = app.path().app_log_dir().expect("Failed to get log dir");
+            let mut log_dir = config::log_dir();
             let _ = std::fs::create_dir_all(&log_dir);
             log_dir.push("hardware_audit.txt");
             let _ = LOG_PATH.set(log_dir);
@@ -306,7 +305,7 @@ pub fn run() {
 
             let loaded_config = {
                 let mut config_write = write_unpoison(&config);
-                let cfg = AppConfig::load(app.handle().clone());
+                let cfg = AppConfig::load();
                 *config_write = cfg.clone();
                 cfg
             };
@@ -320,7 +319,25 @@ pub fn run() {
                 Ordering::SeqCst,
             );
 
-            *lock_unpoison(&shared_handle) = Some(app.handle().clone());
+            let emitter = app.handle().clone();
+            let hider = app.handle().clone();
+            *lock_unpoison(&shared_shell) = Some(ShellCallbacks {
+                emit: Arc::new(move |event, payload| {
+                    let _ = emitter.emit(event, payload);
+                }),
+                hide_settings: Arc::new(move || {
+                    let main_thread_app = hider.clone();
+                    let _ = hider.run_on_main_thread(move || {
+                        if let Some(window) = main_thread_app.get_webview_window("main") {
+                            if window.hide().is_ok() {
+                                audit_log(
+                                    "[HOOK] Close Window の対象が YATS 自身のため、外部クローズではなくウィンドウを隠した",
+                                );
+                            }
+                        }
+                    });
+                }),
+            });
 
             let quit_i = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;
             let settings_i = MenuItem::with_id(app, "settings", "設定", true, None::<&str>)?;
@@ -394,7 +411,7 @@ pub fn run() {
             std::thread::Builder::new()
                 .name("keyboard-hook".into())
                 .spawn(move || {
-                    let hook = KeyboardHook::new(monitor_clone, config_clone, shared_handle_clone);
+                    let hook = KeyboardHook::new(monitor_clone, config_clone, shared_shell_clone);
                     hook.start();
                 })?;
 

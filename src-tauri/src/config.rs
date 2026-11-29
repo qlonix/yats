@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
-use tauri::{AppHandle, Manager};
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct ScrollConfig {
@@ -173,8 +172,8 @@ impl Default for AppConfig {
 }
 
 impl AppConfig {
-    pub fn load(app: AppHandle) -> Self {
-        let path = Self::get_config_path(app);
+    pub fn load() -> Self {
+        let path = config_path();
         if path.exists() {
             if let Ok(content) = fs::read_to_string(path) {
                 if let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&content) {
@@ -217,8 +216,8 @@ impl AppConfig {
         AppConfig::default()
     }
 
-    pub fn save(&self, app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-        let path = Self::get_config_path(app.clone());
+    pub fn save(&self) -> Result<(), Box<dyn std::error::Error>> {
+        let path = config_path();
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
@@ -226,13 +225,27 @@ impl AppConfig {
         fs::write(path, content)?;
         Ok(())
     }
+}
 
-    fn get_config_path(app: AppHandle) -> PathBuf {
-        let mut path = app
-            .path()
-            .app_config_dir()
-            .expect("Failed to get config dir");
-        path.push("config.json");
-        path
-    }
+const APP_ID: &str = "com.yats.app";
+
+fn config_path() -> PathBuf {
+    dirs::config_dir()
+        .expect("Failed to get config dir")
+        .join(APP_ID)
+        .join("config.json")
+}
+
+pub fn log_dir() -> PathBuf {
+    #[cfg(target_os = "macos")]
+    return dirs::home_dir()
+        .expect("Failed to get log dir")
+        .join("Library/Logs")
+        .join(APP_ID);
+
+    #[cfg(not(target_os = "macos"))]
+    dirs::data_local_dir()
+        .expect("Failed to get log dir")
+        .join(APP_ID)
+        .join("logs")
 }
