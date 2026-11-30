@@ -18,6 +18,8 @@ trap 'rm -rf -- "$work_dir"' EXIT
 stage="$work_dir/debian/yats-light"
 install -d -m 0755 "$stage/DEBIAN" "$stage/usr/share/applications"
 install -D -m 0755 -- "$binary" "$stage/usr/bin/yats-light"
+install -D -m 0644 -- "$repo_dir/yats-light/icons/icon.png" \
+  "$stage/usr/share/icons/hicolor/512x512/apps/yats-light.png"
 install -D -m 0644 -- "$repo_dir/src-tauri/resources/99-yats-touchpad.rules" \
   "$stage/usr/lib/udev/rules.d/99-yats-touchpad.rules"
 
@@ -26,6 +28,7 @@ cat > "$stage/usr/share/applications/yats-light.desktop" <<'DESKTOP'
 Type=Application
 Name=YATS Light
 Exec=/usr/bin/yats-light
+Icon=yats-light
 Terminal=false
 Categories=Utility;
 DESKTOP

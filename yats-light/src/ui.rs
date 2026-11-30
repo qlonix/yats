@@ -3,6 +3,7 @@ use crate::keyboard_hook::{KeyboardHook, IS_PAUSED};
 use crate::touchpad_monitor::{ShellCallbacks, TouchpadMonitor};
 use crate::{audit_log, read_unpoison, sync_monitor, write_unpoison};
 use glib::translate::{from_glib_full, ToGlibPtr};
+use gtk::gdk_pixbuf::Pixbuf;
 use gtk::prelude::*;
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -68,7 +69,11 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
         monitor: monitor.clone(),
     });
 
+    let app_icon = Pixbuf::from_read(&include_bytes!("../icons/icon-128.png")[..]).ok();
     let window = gtk::Window::new(gtk::WindowType::Toplevel);
+    if let Some(icon) = &app_icon {
+        window.set_icon(Some(icon));
+    }
     window.set_title("YATS Settings");
     window.set_default_size(650, 460);
     window.connect_delete_event(|window, _| {
@@ -180,7 +185,7 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
         IS_PAUSED.store(paused, Ordering::SeqCst);
         audit_log(&format!("[SYSTEM] Pause state changed to: {paused}"));
     });
-    let _tray = tray(&window, &paused);
+    let _tray = tray(&window, &paused, app_icon.as_ref());
     let shell_window = window.clone();
     receiver.attach(None, move |event| {
         match event {
@@ -267,7 +272,7 @@ fn set_startup(enabled: bool) -> std::io::Result<()> {
     )
 }
 
-fn tray(window: &gtk::Window, paused: &gtk::CheckButton) -> glib::Object {
+fn tray(window: &gtk::Window, paused: &gtk::CheckButton, app_icon: Option<&Pixbuf>) -> glib::Object {
     let menu = gtk::Menu::new();
     let open = gtk::MenuItem::with_label("Open Settings");
     let pause = gtk::CheckMenuItem::with_label("Pause");
@@ -289,7 +294,10 @@ fn tray(window: &gtk::Window, paused: &gtk::CheckButton) -> glib::Object {
 
     // gtk-rs omits the deprecated GtkStatusIcon wrapper, but GTK 3 still exports it.
     let icon: glib::Object = unsafe {
-        let icon = gtk::ffi::gtk_status_icon_new_from_icon_name(c"input-touchpad".as_ptr());
+        let icon = match app_icon {
+            Some(pixbuf) => gtk::ffi::gtk_status_icon_new_from_pixbuf(pixbuf.to_glib_none().0),
+            None => gtk::ffi::gtk_status_icon_new_from_icon_name(c"input-touchpad".as_ptr()),
+        };
         gtk::ffi::gtk_status_icon_set_tooltip_text(icon, c"YATS Settings".as_ptr());
         from_glib_full(icon.cast::<glib::gobject_ffi::GObject>())
     };
