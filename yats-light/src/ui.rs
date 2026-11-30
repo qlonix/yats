@@ -44,7 +44,7 @@ enum UiEvent {
     ScrollActivity(f64, f64),
 }
 
-pub fn run(config: Arc<RwLock<AppConfig>>) -> std::io::Result<()> {
+pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Result<()> {
     #[allow(deprecated)]
     let (sender, receiver) = glib::MainContext::channel(glib::Priority::DEFAULT);
     let hide_sender = sender.clone();
@@ -211,7 +211,10 @@ pub fn run(config: Arc<RwLock<AppConfig>>) -> std::io::Result<()> {
         .spawn(move || {
             KeyboardHook::new(monitor, config, shell).start();
         })?;
-    window.show_all();
+    content.show_all();
+    if show_settings {
+        window.present();
+    }
     gtk::main();
     Ok(())
 }

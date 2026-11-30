@@ -102,6 +102,7 @@ fn sync_monitor(monitor: &TouchpadMonitor, config: &AppConfig) {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let show_settings = std::env::args_os().skip(1).any(|arg| arg == "--settings");
     // The Linux engine and hardware key capture use X11.
     gtk::gdk::set_allowed_backends("x11");
     gtk::init()?;
@@ -115,6 +116,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ));
 
     let config = Arc::new(RwLock::new(AppConfig::load()));
-    ui::run(config)?;
+    ui::run(config, show_settings)?;
     Ok(())
 }
