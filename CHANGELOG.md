@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-11-30
+
+**日本語**
+
+### Added
+- 軽量UI版「yats-light」を追加。設定UIは GTK3 ベースで WebKit を使わず、エンジンと設定ファイルは通常版と共通。起動時はトレイに常駐する
+- Linux 32bit (i386) 向けに yats-light の .deb をリリースに同梱
+
+### Changed
+- 内部変更としてエンジンと Tauri シェルを分離（動作変更なし）
+
+**English**
+
+### Added
+- Added yats-light, a lightweight edition with a GTK3 settings UI that runs without WebKit. It shares the engine and configuration file with the regular edition and starts in the system tray
+- Included a yats-light .deb package for 32-bit Linux (i386) in the release
+
+### Changed
+- Separated the engine from the Tauri shell without changing behavior
+
 ## [1.4.2] - 2026-11-28
 
 **日本語**

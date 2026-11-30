@@ -101,6 +101,12 @@ chmod +x yats_*.AppImage
 - **Wayland 環境**: ウィンドウ操作（`xdotool` を使用する機能）は Wayland 上では動作しない場合があります。リマップやスクロール機能は動作します。
 - **権限**: デバイスへのアクセス権限が不足していると、キーのリマップが機能しません。必ず上記の udev ルールまたはグループ設定を確認してください。
 
+## 軽量版（yats-light）
+
+低スペックの Linux マシンや 32 ビット Linux 向けに、WebKit を使わない GTK3 ベースの設定 UI を提供します。通常版と同じ設定ファイル（`~/.config/com.yats.app/config.json`）を使うため、通常版の設定を引き継げます。
+
+起動するとシステムトレイに常駐します。設定画面はトレイメニューから、または `yats-light --settings` で開けます。i386 向けの `.deb` は [Releases ページ](https://github.com/qlonix/yats/releases)で配布しています。
+
 ## トリガー検出
 
 YATS のトリガー検出には「接触検出」と「移動検出」の2方式があり、Windows / Linux のどちらでも両方を使えます。設定の「Trigger Detection」で切り替えます。既定は Linux が接触検出、Windows が移動検出です。
@@ -239,6 +245,12 @@ chmod +x yats_*.AppImage
 - **Palm Rejection (work in progress)**: Palm rejection on Linux is still being improved. It combines contact-size classification with suppression of key presses right after typing (Palm Delay), but depending on your device and usage, intended actions may occasionally be suppressed, or stray triggers may still slip through while typing.
 - **Wayland Environment**: Window operations (functions using `xdotool`) may not work on Wayland. Remapping and scrolling functions will work.
 - **Permissions**: If access permissions to the device are insufficient, key remapping will not function. Be sure to check the above udev rules or group settings.
+
+## Light Edition (yats-light)
+
+The light edition uses a GTK3 settings UI without WebKit for low-spec and 32-bit Linux machines. It shares the regular edition's configuration file (`~/.config/com.yats.app/config.json`), so your settings carry over.
+
+It starts in the system tray. Open settings from the tray menu or run `yats-light --settings`. The i386 `.deb` is available on the [Releases page](https://github.com/qlonix/yats/releases).
 
 ## Trigger Detection
 

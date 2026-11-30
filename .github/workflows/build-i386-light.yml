@@ -9,21 +9,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: build yats-light in debian i386 container
         run: |
-          docker run --rm --platform linux/386 \
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' yats-light/Cargo.toml)
+          docker run --rm --platform linux/386 -e "YATS_VERSION=$version" \
             -v "$PWD:/src" -w /src/yats-light \
             i386/debian:bookworm \
             linux32 bash -euxo pipefail -c '
               apt-get update
-              apt-get install -y build-essential curl ca-certificates file pkg-config \
+              apt-get install -y build-essential curl ca-certificates file pkg-config dpkg-dev \
                 libgtk-3-dev libx11-dev libxtst-dev libevdev-dev
               curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal --default-host i686-unknown-linux-gnu
               export PATH="$HOME/.cargo/bin:$PATH"
               cargo build --release
               file target/release/yats-light
+              packaging/build-deb.sh target/release/yats-light "$YATS_VERSION" target/deb
             '
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: YATS-light-i386-trial
-          path: yats-light/target/release/yats-light
+          path: |
+            yats-light/target/release/yats-light
+            yats-light/target/deb/YATS_*_light_i386.deb
           if-no-files-found: error
