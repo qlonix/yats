@@ -101,9 +101,9 @@ chmod +x yats_*.AppImage
 - **Wayland 環境**: ウィンドウ操作（`xdotool` を使用する機能）は Wayland 上では動作しない場合があります。リマップやスクロール機能は動作します。
 - **権限**: デバイスへのアクセス権限が不足していると、キーのリマップが機能しません。必ず上記の udev ルールまたはグループ設定を確認してください。
 
-## 軽量版（yats-light）
+## 軽量版（yats-light）― 32bit 版
 
-低スペックの Linux マシンや 32 ビット Linux 向けに、WebKit を使わない GTK3 ベースの設定 UI を提供します。通常版と同じ設定ファイル（`~/.config/com.yats.app/config.json`）を使うため、通常版の設定を引き継げます。
+32 ビット Linux 向けの配布物は、この軽量版（yats-light）です。低スペックの Linux マシン向けに、WebKit を使わない GTK3 ベースの設定 UI を提供します。通常版と同じ設定ファイル（`~/.config/com.yats.app/config.json`）を使うため、通常版の設定を引き継げます。
 
 起動するとシステムトレイに常駐します。設定画面はトレイメニューから、または `yats-light --settings` で開けます。i386 向けの `.deb` は [Releases ページ](https://github.com/qlonix/yats/releases)で配布しています。
 
@@ -246,9 +246,9 @@ chmod +x yats_*.AppImage
 - **Wayland Environment**: Window operations (functions using `xdotool`) may not work on Wayland. Remapping and scrolling functions will work.
 - **Permissions**: If access permissions to the device are insufficient, key remapping will not function. Be sure to check the above udev rules or group settings.
 
-## Light Edition (yats-light)
+## Light Edition (yats-light) — the 32-bit build
 
-The light edition uses a GTK3 settings UI without WebKit for low-spec and 32-bit Linux machines. It shares the regular edition's configuration file (`~/.config/com.yats.app/config.json`), so your settings carry over.
+The 32-bit Linux download is this light edition (yats-light): a GTK3 settings UI without WebKit for low-spec machines. It shares the regular edition's configuration file (`~/.config/com.yats.app/config.json`), so your settings carry over.
 
 It starts in the system tray. Open settings from the tray menu or run `yats-light --settings`. The i386 `.deb` is available on the [Releases page](https://github.com/qlonix/yats/releases).
 

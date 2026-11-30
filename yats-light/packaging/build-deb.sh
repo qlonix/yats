@@ -41,7 +41,7 @@ Maintainer: qlonix <qloopy@gmail.com>
 
 Package: yats-light
 Architecture: any
-Description: Lightweight GTK3 edition of YATS
+Description: YATS lightweight edition (GTK3) - the 32-bit (i386) Linux build
 CONTROL
 
 shlibs=$(cd "$work_dir" && dpkg-shlibdeps -O -e debian/yats-light/usr/bin/yats-light)
@@ -57,7 +57,7 @@ Version: $version
 Architecture: i386
 Maintainer: qlonix <qloopy@gmail.com>
 Depends: $depends
-Description: Lightweight GTK3 edition of YATS
+Description: YATS lightweight edition (GTK3) - the 32-bit (i386) Linux build
 CONTROL
 chmod 0644 "$stage/DEBIAN/control"
 
