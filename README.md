@@ -29,7 +29,7 @@
 
 | 項目 | Windows | Linux |
 |---|---|---|
-| OS | Windows 10 / 11（64bit） | 通常版は 64bit ディストリビューション（glibc 2.35 以降。Ubuntu 22.04 以降相当）。軽量版（yats-light）は 32bit (i386) でも動作（Debian 12 系） |
+| OS | Windows 10 / 11（64bit） | 通常版は 64bit ディストリビューション（glibc 2.35 以降。Ubuntu 22.04 以降相当）。32bit (i386) 向けは軽量版（yats-light、Debian 12 系） |
 | アーキテクチャ | x86_64 | x86_64（通常版）／ i386（軽量版） |
 | その他 | Microsoft Edge WebView2 ランタイム（通常は OS に含まれています） | X11 セッション推奨（Wayland では一部機能に制限あり。下記「既知の制限」参照） |
 
@@ -174,7 +174,7 @@ YATS has two trigger detection methods, contact detection and movement detection
 
 | Item | Windows | Linux |
 |---|---|---|
-| OS | Windows 10 / 11 (64-bit) | Regular edition: 64-bit distribution (glibc 2.35 or later, equivalent to Ubuntu 22.04 or later). Light edition (yats-light) also runs on 32-bit (i386, Debian 12 family) |
+| OS | Windows 10 / 11 (64-bit) | Regular edition: 64-bit distribution (glibc 2.35 or later, equivalent to Ubuntu 22.04 or later). For 32-bit (i386), the light edition (yats-light, Debian 12 family) is the build to use |
 | Architecture | x86_64 | x86_64 (regular) / i386 (light) |
 | Other | Microsoft Edge WebView2 Runtime (normally included with the OS) | X11 session recommended (some features are limited on Wayland; see "Known Limitations" below) |
 
