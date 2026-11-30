@@ -4,7 +4,6 @@ use crate::touchpad_monitor::MonitorState;
 use std::collections::HashSet;
 use std::ptr::null_mut;
 use std::sync::Arc;
-use tauri::Emitter;
 use winapi::shared::windef::HWND;
 use winapi::um::libloaderapi::GetModuleHandleW;
 use winapi::um::winuser::*;
@@ -120,9 +119,9 @@ pub unsafe extern "system" fn wnd_proc(
                         *last_time = std::time::Instant::now();
                         state.is_touched.store(true, Ordering::SeqCst);
                     }
-                    if let Ok(h) = state.app_handle.try_lock() {
-                        if let Some(app) = &*h {
-                            let _ = app.emit("touchpad-status", true).ok();
+                    if let Ok(h) = state.shell.try_lock() {
+                        if let Some(shell) = &*h {
+                            (shell.emit)("touchpad-status", serde_json::json!(true));
                         }
                     }
                 }

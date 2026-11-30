@@ -4,7 +4,6 @@ use crate::touchpad_monitor::MonitorState;
 use evdev::{AbsoluteAxisType, Device, EventType};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use tauri::Emitter;
 
 pub fn run_monitor(state: Arc<MonitorState>) {
     crate::audit_log("[MONITOR] Starting Linux Monitor Worker");
@@ -417,9 +416,9 @@ fn monitor_device(device: &mut Device, state: Arc<MonitorState>) {
 
                     // UI Update
                     if !is_palm {
-                        if let Ok(h) = state.app_handle.try_lock() {
-                            if let Some(app) = &*h {
-                                let _ = app.emit("touchpad-status", true).ok();
+                        if let Ok(h) = state.shell.try_lock() {
+                            if let Some(shell) = &*h {
+                                (shell.emit)("touchpad-status", serde_json::json!(true));
                             }
                         }
                     }

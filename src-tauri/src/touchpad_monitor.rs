@@ -3,7 +3,15 @@ use crate::{audit_log, lock_unpoison};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, Emitter};
+
+pub type EventSink = Arc<dyn Fn(&str, serde_json::Value) + Send + Sync>;
+
+pub struct ShellCallbacks {
+    pub emit: EventSink,
+    pub hide_settings: Arc<dyn Fn() + Send + Sync>,
+}
+
+pub type SharedShell = Arc<Mutex<Option<ShellCallbacks>>>;
 
 #[cfg(target_os = "windows")]
 use crate::platform::touchpad::SendHwnd;
@@ -21,7 +29,7 @@ pub struct MonitorState {
     /// 移動検出: 最後にポインタの移動を観測した時刻
     pub last_movement_time: Mutex<std::time::Instant>,
     pub movement_seen: AtomicBool,
-    pub app_handle: Arc<Mutex<Option<AppHandle>>>,
+    pub shell: SharedShell,
     #[cfg(target_os = "windows")]
     pub hwnd: Mutex<Option<SendHwnd>>,
     /// Windows: デバイスごとの HID 接触状態（device_id → 接触中かどうか）。
@@ -40,7 +48,7 @@ pub struct TouchpadMonitor {
 }
 
 impl TouchpadMonitor {
-    pub fn new(app_handle: Arc<Mutex<Option<AppHandle>>>) -> Self {
+    pub fn new(shell: SharedShell) -> Self {
         audit_log("[MONITOR] TouchpadMonitor::new() called - initializing");
         let state = Arc::new(MonitorState {
             is_touched: AtomicBool::new(false),
@@ -55,7 +63,7 @@ impl TouchpadMonitor {
             trigger_mode: AtomicU8::new(0),
             last_movement_time: Mutex::new(std::time::Instant::now()),
             movement_seen: AtomicBool::new(false),
-            app_handle,
+            shell,
             #[cfg(target_os = "windows")]
             hwnd: Mutex::new(None),
             #[cfg(target_os = "windows")]
@@ -124,9 +132,9 @@ impl TouchpadMonitor {
                         ticks = 0;
                     }
 
-                    if let Ok(h) = state_watch.app_handle.try_lock() {
-                        if let Some(app) = &*h {
-                            let _ = app.emit("monitor-heartbeat", true).ok();
+                    if let Ok(h) = state_watch.shell.try_lock() {
+                        if let Some(shell) = &*h {
+                            (shell.emit)("monitor-heartbeat", serde_json::json!(true));
 
                             let mut activity = lock_unpoison(&state_watch.device_activity);
 
@@ -142,7 +150,7 @@ impl TouchpadMonitor {
                                 .take(5)
                                 .map(|(id, count)| format!("0x{:x} ({})", id, count))
                                 .collect();
-                            let _ = app.emit("top-devices", top).ok();
+                            (shell.emit)("top-devices", serde_json::json!(top));
                         }
                     }
 
@@ -163,9 +171,9 @@ impl TouchpadMonitor {
                             && state_watch.is_touched.swap(false, Ordering::SeqCst)
                     };
                     if released {
-                        if let Ok(h) = state_watch.app_handle.try_lock() {
-                            if let Some(app) = &*h {
-                                let _ = app.emit("touchpad-status", false).ok();
+                        if let Ok(h) = state_watch.shell.try_lock() {
+                            if let Some(shell) = &*h {
+                                (shell.emit)("touchpad-status", serde_json::json!(false));
                             }
                         }
                     }

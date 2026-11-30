@@ -1,11 +1,10 @@
 use crate::config::{Action, AppConfig, ScrollConfig, WindowAction};
-use crate::touchpad_monitor::TouchpadMonitor;
+use crate::touchpad_monitor::{SharedShell, TouchpadMonitor};
 use crate::{lock_unpoison, platform, read_unpoison};
 use rdev::{simulate, EventType, Key};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex, RwLock};
-use tauri::{AppHandle, Emitter, Manager};
 
 pub static IS_PAUSED: AtomicBool = AtomicBool::new(false);
 pub static CURVE_MONITORING: AtomicBool = AtomicBool::new(false);
@@ -168,7 +167,7 @@ pub enum RemapCommand {
 const VK_BROWSER_BACK: u16 = 0xA6;
 const VK_BROWSER_FORWARD: u16 = 0xA7;
 
-fn execute_action(action: Action, pressed: bool, app: &Mutex<Option<AppHandle>>) {
+fn execute_action(action: Action, pressed: bool, shell: &SharedShell) {
     match action {
         Action::MouseClick(mb) => {
             if pressed {
@@ -206,18 +205,11 @@ fn execute_action(action: Action, pressed: bool, app: &Mutex<Option<AppHandle>>)
         }
         Action::Window(win_act) if pressed => {
             if matches!(win_act, WindowAction::Close) && platform::is_active_window_own() {
-                let app = lock_unpoison(app).clone();
-                if let Some(app) = app {
-                    let main_thread_app = app.clone();
-                    let _ = app.run_on_main_thread(move || {
-                        if let Some(window) = main_thread_app.get_webview_window("main") {
-                            if window.hide().is_ok() {
-                                crate::audit_log(
-                                    "[HOOK] Close Window の対象が YATS 自身のため、外部クローズではなくウィンドウを隠した",
-                                );
-                            }
-                        }
-                    });
+                let hide_settings = lock_unpoison(shell)
+                    .as_ref()
+                    .map(|shell| shell.hide_settings.clone());
+                if let Some(hide_settings) = hide_settings {
+                    hide_settings();
                     return;
                 }
             }
@@ -250,7 +242,7 @@ pub struct HookWorker {
     active_scroll: Option<ScrollConfig>,
     monitor: Arc<TouchpadMonitor>,
     config: Arc<RwLock<AppConfig>>,
-    app: Arc<Mutex<Option<AppHandle>>>,
+    shell: SharedShell,
     scroll_anchor: Option<(i32, i32)>,
     accumulator_y: f32,
     pending_y: f32,
@@ -265,14 +257,14 @@ impl HookWorker {
         rx: Receiver<RemapCommand>,
         monitor: Arc<TouchpadMonitor>,
         config: Arc<RwLock<AppConfig>>,
-        app: Arc<Mutex<Option<AppHandle>>>,
+        shell: SharedShell,
     ) -> Self {
         Self {
             rx,
             active_scroll: None,
             monitor,
             config,
-            app,
+            shell,
             scroll_anchor: None,
             accumulator_y: 0.0,
             pending_y: 0.0,
@@ -288,7 +280,7 @@ impl HookWorker {
             while let Ok(cmd) = self.rx.try_recv() {
                 match cmd {
                     RemapCommand::Execute(act, pressed) => {
-                        execute_action(act, pressed, &self.app);
+                        execute_action(act, pressed, &self.shell);
                     }
                     RemapCommand::UpdateScroll(cfg) => {
                         self.active_scroll = cfg;
@@ -351,11 +343,13 @@ impl HookWorker {
                             let input = self.pending_y.abs() / elapsed;
                             let output = interpolate_curve(&cfg.linux_scroll_curve, input);
                             drop(cfg);
-                            if let Some(app) = lock_unpoison(&self.app).as_ref() {
+                            if let Some(shell) = lock_unpoison(&self.shell).as_ref() {
                                 let _monitoring_guard = lock_unpoison(&CURVE_MONITORING_LOCK);
                                 if CURVE_MONITORING.load(Ordering::SeqCst) {
-                                    let _ = app
-                                        .emit("scroll-activity", ScrollActivity { input, output });
+                                    (shell.emit)(
+                                        "scroll-activity",
+                                        serde_json::json!(ScrollActivity { input, output }),
+                                    );
                                     self.last_activity_emit = std::time::Instant::now();
                                 }
                             }
@@ -393,7 +387,7 @@ impl KeyboardHook {
     pub fn new(
         monitor: Arc<TouchpadMonitor>,
         config: Arc<RwLock<AppConfig>>,
-        app: Arc<Mutex<Option<AppHandle>>>,
+        shell: SharedShell,
     ) -> Self {
         let (tx, rx) = channel();
         let mon_clone = Arc::clone(&monitor);
@@ -401,7 +395,7 @@ impl KeyboardHook {
         std::thread::Builder::new()
             .name("hook-worker".into())
             .spawn(move || {
-                let mut worker = HookWorker::new(rx, mon_clone, cfg_clone, app);
+                let mut worker = HookWorker::new(rx, mon_clone, cfg_clone, shell);
                 worker.run();
             })
             .expect("Failed to spawn hook worker thread");
@@ -1020,7 +1014,7 @@ fn interpolate_curve(curve: &[(f32, f32)], input: f32) -> f32 {
 }
 
 #[cfg(target_os = "linux")]
-fn evdev_to_rdev_key(code: u16) -> Option<rdev::Key> {
+pub(crate) fn evdev_to_rdev_key(code: u16) -> Option<rdev::Key> {
     use rdev::Key;
     match code {
         1 => Some(Key::Escape),

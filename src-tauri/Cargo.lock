@@ -5529,6 +5529,7 @@ name = "yats"
 version = "1.4.2"
 dependencies = [
  "chrono",
+ "dirs",
  "enigo",
  "evdev",
  "nix 0.27.1",
