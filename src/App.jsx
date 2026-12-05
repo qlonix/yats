@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { currentMonitor } from "@tauri-apps/api/window";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import RangeInput from "./RangeInput";
 import LegacyScrollSettings from "./LegacyScrollSettings";
 import "./App.css";
 
@@ -844,8 +845,8 @@ function App() {
                   <label className="setting-label">Min Scroll Output Speed</label>
                   <p className="setting-hint">Lower bound of the curve's output axis.</p>
                   <div className="setting-row">
-                    <input
-                      type="range" min="0" max={linuxMaxScrollSpeed - 1} step="1"
+                    <RangeInput
+                      min="0" max={linuxMaxScrollSpeed - 1} step="1"
                       value={linuxMinScrollSpeed}
                       onChange={(e) => handleMinScrollSpeedChange(e.target.valueAsNumber)}
                     />
@@ -861,8 +862,8 @@ function App() {
                   <label className="setting-label">Max Scroll Output Speed</label>
                   <p className="setting-hint">Upper bound of the curve's output axis. Changing it rescales the curve.</p>
                   <div className="setting-row">
-                    <input
-                      type="range" min={linuxMinScrollSpeed + 1} max="2000" step="1"
+                    <RangeInput
+                      min={linuxMinScrollSpeed + 1} max="2000" step="1"
                       value={linuxMaxScrollSpeed}
                       onChange={(e) => handleMaxScrollSpeedChange(e.target.valueAsNumber)}
                     />
@@ -878,8 +879,8 @@ function App() {
                   <label className="setting-label">Max Input Speed</label>
                   <p className="setting-hint">Upper bound of the curve's input axis. Changing it rescales the curve.</p>
                   <div className="setting-row">
-                    <input
-                      type="range" min="1000" max="20000" step="100"
+                    <RangeInput
+                      min="1000" max="20000" step="100"
                       value={linuxMaxInputSpeed}
                       onChange={(e) => handleMaxInputSpeedChange(e.target.valueAsNumber)}
                     />
@@ -945,7 +946,7 @@ function App() {
         </div>
         <div className="header-controls">
           <label className="header-control-label">General Settings</label>
-          <div className="header-controls-row">
+          <div className="header-controls-grid">
             <label className="header-control-item">
               <input type="checkbox" checked={autoStart} onChange={toggleAutoStart} />
               Run on Startup
@@ -961,18 +962,6 @@ function App() {
                 }}
               />
               Check for updates automatically
-            </label>
-            <label className="header-control-item delay-control">
-              Release Delay: <span className="value-display">{releaseDelay}</span>ms
-              <input
-                type="range" min="10" max="1000" step="10"
-                value={releaseDelay}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value);
-                  setReleaseDelay(val);
-                  saveConfigWithLatest({ releaseDelay: val });
-                }}
-              />
             </label>
             <label className="header-control-item">
               Trigger Detection:
@@ -1001,11 +990,24 @@ function App() {
               />
               Palm Rejection
             </label>
+            <label className="header-control-item delay-control">
+              <span>Release Delay:</span>
+              <RangeInput
+                min="10" max="1000" step="10"
+                value={releaseDelay}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value);
+                  setReleaseDelay(val);
+                  saveConfigWithLatest({ releaseDelay: val });
+                }}
+              />
+              <span><span className="value-display">{releaseDelay}</span> ms</span>
+            </label>
             {palmRejection && (
               <label className="header-control-item delay-control">
-                Palm Delay: <span className="value-display">{palmRejectionDelay}</span>ms
-                <input
-                  type="range" min="100" max="2000" step="50"
+                <span>Palm Delay:</span>
+                <RangeInput
+                  min="100" max="2000" step="50"
                   value={palmRejectionDelay}
                   onChange={(e) => {
                     const val = parseInt(e.target.value);
@@ -1013,6 +1015,7 @@ function App() {
                     saveConfigWithLatest({ palmRejectionDelay: val });
                   }}
                 />
+                <span><span className="value-display">{palmRejectionDelay}</span> ms</span>
               </label>
             )}
           </div>

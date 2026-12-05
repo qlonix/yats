@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import RangeInput from "./RangeInput";
 
 const LegacyScrollSettings = ({
     visible,
@@ -50,9 +51,9 @@ const LegacyScrollSettings = ({
                         <label style={{ display: "block", marginBottom: "8px", fontSize: "0.9rem", color: "#888" }}>
                             Sensitivity: <span className="value-display" style={{ fontSize: "1.1rem" }}>{scrollSensitivity}</span>%
                         </label>
-                        <input
-                            type="range" min="0" max="100" step="1"
-                            style={{ width: "100%", height: "6px", accentColor: "#00d2ff" }}
+                        <RangeInput
+                            min="0" max="100" step="1"
+                            style={{ width: "100%" }}
                             // pos = 100 * log10(val) / 2
                             value={scrollSensitivity > 0 ? Math.round(100 * Math.log10(scrollSensitivity) / 2) : 0}
                             onChange={(e) => {
@@ -74,9 +75,9 @@ const LegacyScrollSettings = ({
                         <label style={{ display: "block", marginBottom: "8px", fontSize: "0.9rem", color: "#888" }}>
                             Scroll Speed: <span className="value-display" style={{ fontSize: "1.1rem" }}>{Math.round(scrollSpeed * 2)}</span>%
                         </label>
-                        <input
-                            type="range" min="5" max="50" step="1"
-                            style={{ width: "100%", height: "6px", accentColor: "#00d2ff" }}
+                        <RangeInput
+                            min="5" max="50" step="1"
+                            style={{ width: "100%" }}
                             value={scrollSpeed}
                             onChange={(e) => {
                                 const val = parseInt(e.target.value);

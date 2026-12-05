@@ -132,11 +132,21 @@ h1 {
   border-radius: 6px;
 }
 
-.header-controls-row {
-  display: flex;
+.header-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(17.5rem, 1.15fr) minmax(0, 1fr);
+  grid-auto-rows: minmax(30px, auto);
   align-items: center;
-  gap: 12px 20px;
-  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.header-controls-grid select {
+  min-width: 0;
+}
+
+.header-controls-grid input[type="checkbox"] {
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .header-control-item {
@@ -156,8 +166,6 @@ h1 {
 
 .scroll-sens-control input[type="range"] {
   width: 100px;
-  height: 4px;
-  accent-color: #00d2ff;
 }
 
 .value-display {
@@ -224,13 +232,73 @@ h1 {
 }
 
 .delay-control {
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  gap: 8px;
 }
 
 .delay-control input[type="range"] {
-  width: 100px;
-  height: 4px;
-  accent-color: #00d2ff;
+  width: 100%;
+  margin: 0;
+}
+
+input[type="range"] {
+  --range-accent: #00d2ff;
+  --range-track: #555;
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--range-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--range-accent) var(--fill, 0%),
+    var(--range-track) var(--fill, 0%)
+  );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border: 1px solid #0f1214;
+  border-radius: 50%;
+  background: var(--range-accent);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--range-track);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--range-accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #0f1214;
+  border-radius: 50%;
+  background: var(--range-accent);
 }
 
 .status-container {
@@ -409,8 +477,6 @@ select option:checked {
 
 .scroll-setting-item input[type="range"] {
   width: 80px;
-  height: 4px;
-  accent-color: #00d2ff;
 }
 
 .macro-inline-editor {
@@ -771,8 +837,6 @@ select option:checked {
 
 .setting-row input[type="range"] {
   flex: 1;
-  height: 4px;
-  accent-color: #00d2ff;
 }
 
 .setting-row input[type="number"] {
