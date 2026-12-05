@@ -21,6 +21,8 @@ use tauri::{
 };
 use tauri_plugin_notification::NotificationExt;
 
+const UPDATE_MENU_ID: &str = "update-available";
+
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 static LOG_TX: OnceLock<Sender<String>> = OnceLock::new();
 static PAUSE_MENU_ITEM: OnceLock<MenuItem<tauri::Wry>> = OnceLock::new();
@@ -337,26 +339,6 @@ pub fn run() {
                 Ordering::SeqCst,
             );
 
-            let update_config = config.clone();
-            let update_app = app.handle().clone();
-            update_check::spawn_checker(
-                move || read_unpoison(&update_config).check_for_updates,
-                move |version, url, notification_body| {
-                    let update = UpdateAvailable { version, url };
-                    *lock_unpoison(&update_app.state::<Mutex<Option<UpdateAvailable>>>()) =
-                        Some(update.clone());
-                    let _ = update_app.emit("update-available", update);
-                    if let Some(body) = notification_body {
-                        let _ = update_app
-                            .notification()
-                            .builder()
-                            .title("YATS")
-                            .body(body)
-                            .show();
-                    }
-                },
-            );
-
             let emitter = app.handle().clone();
             let hider = app.handle().clone();
             *lock_unpoison(&shared_shell) = Some(ShellCallbacks {
@@ -425,6 +407,14 @@ pub fn run() {
                         let _ = app.emit("pause-status", new_state).ok();
                         audit_log(&format!("[TRAY] Pause toggled to: {}", new_state));
                     }
+                    UPDATE_MENU_ID => {
+                        let url = lock_unpoison(&app.state::<Mutex<Option<UpdateAvailable>>>())
+                            .as_ref()
+                            .map(|update| update.url.clone());
+                        if let Some(url) = url {
+                            let _ = tauri_plugin_opener::open_url(url, None::<&str>);
+                        }
+                    }
                     _ => {}
                 })
                 .on_tray_icon_event({
@@ -443,6 +433,40 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            let update_config = config.clone();
+            let update_app = app.handle().clone();
+            update_check::spawn_checker(
+                move || read_unpoison(&update_config).check_for_updates,
+                move |version, url, notification_body| {
+                    let update = UpdateAvailable { version, url };
+                    *lock_unpoison(&update_app.state::<Mutex<Option<UpdateAvailable>>>()) =
+                        Some(update.clone());
+                    let label = format!("Update available: v{}", update.version);
+                    let _ = update_app.emit("update-available", update);
+                    if let Some(body) = notification_body {
+                        let _ = update_app
+                            .notification()
+                            .builder()
+                            .title("YATS")
+                            .body(body)
+                            .show();
+                    }
+                    let menu = menu.clone();
+                    let menu_app = update_app.clone();
+                    let _ = update_app.run_on_main_thread(move || {
+                        if let Some(item) = menu.get(UPDATE_MENU_ID) {
+                            if let Some(item) = item.as_menuitem() {
+                                let _ = item.set_text(label);
+                            }
+                        } else if let Ok(item) =
+                            MenuItem::with_id(&menu_app, UPDATE_MENU_ID, label, true, None::<&str>)
+                        {
+                            let _ = menu.append(&item);
+                        }
+                    });
+                },
+            );
 
             monitor_clone.scan_and_register();
 
