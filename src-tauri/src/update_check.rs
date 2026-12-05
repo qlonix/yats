@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::thread;
 use std::time::Duration;
 
@@ -51,13 +52,17 @@ pub fn fetch_latest() -> Option<(String, String)> {
 
 pub fn spawn_checker(
     enabled: impl Fn() -> bool + Send + 'static,
-    notify: impl Fn(String, String) + Send + 'static,
+    on_update: impl Fn(String, String, Option<String>) + Send + 'static,
 ) {
+    let mut seen_versions = HashSet::new();
     thread::spawn(move || loop {
         if enabled() {
             if let Some((version, url)) = fetch_latest() {
                 if is_newer(&version, env!("CARGO_PKG_VERSION")) && enabled() {
-                    notify(version, url);
+                    let notification_body = seen_versions
+                        .insert(parse_version(&version))
+                        .then(|| format!("A new version of YATS (v{version}) is available."));
+                    on_update(version, url, notification_body);
                 }
             }
         }

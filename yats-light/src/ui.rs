@@ -237,8 +237,14 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
     let update_config = config.clone();
     crate::update_check::spawn_checker(
         move || read_unpoison(&update_config).check_for_updates,
-        move |version, url| {
+        move |version, url, notification_body| {
             let _ = update_sender.send(UiEvent::UpdateAvailable(version, url));
+            if let Some(body) = notification_body {
+                let _ = notify_rust::Notification::new()
+                    .summary("YATS Light")
+                    .body(&body)
+                    .show();
+            }
         },
     );
 

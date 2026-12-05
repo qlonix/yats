@@ -19,6 +19,7 @@ use tauri::{
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
     Emitter, Manager,
 };
+use tauri_plugin_notification::NotificationExt;
 
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 static LOG_TX: OnceLock<Sender<String>> = OnceLock::new();
@@ -276,6 +277,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             let _ = app.get_webview_window("main").map(|w| {
                 let _ = w.show();
@@ -339,11 +341,19 @@ pub fn run() {
             let update_app = app.handle().clone();
             update_check::spawn_checker(
                 move || read_unpoison(&update_config).check_for_updates,
-                move |version, url| {
+                move |version, url, notification_body| {
                     let update = UpdateAvailable { version, url };
                     *lock_unpoison(&update_app.state::<Mutex<Option<UpdateAvailable>>>()) =
                         Some(update.clone());
                     let _ = update_app.emit("update-available", update);
+                    if let Some(body) = notification_body {
+                        let _ = update_app
+                            .notification()
+                            .builder()
+                            .title("YATS")
+                            .body(body)
+                            .show();
+                    }
                 },
             );
 
