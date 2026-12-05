@@ -72,6 +72,12 @@ pub struct AppConfig {
     /// （Linux は接触検出、Windows は移動検出 = どちらも従来の挙動）。
     #[serde(default = "default_trigger_detection")]
     pub trigger_detection: String,
+    #[serde(default = "default_check_for_updates")]
+    pub check_for_updates: bool,
+}
+
+fn default_check_for_updates() -> bool {
+    true
 }
 
 fn default_trigger_detection() -> String {
@@ -167,6 +173,7 @@ impl Default for AppConfig {
             palm_rejection: true,
             palm_rejection_delay_ms: 500,
             trigger_detection: String::new(),
+            check_for_updates: default_check_for_updates(),
         }
     }
 }

@@ -121,6 +121,17 @@ h1 {
   font-weight: 600;
 }
 
+.update-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+
 .header-controls-row {
   display: flex;
   align-items: center;

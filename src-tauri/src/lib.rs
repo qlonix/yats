@@ -2,6 +2,7 @@ mod config;
 mod keyboard_hook;
 mod platform;
 mod touchpad_monitor;
+mod update_check;
 
 use crate::config::AppConfig;
 use crate::keyboard_hook::{KeyboardHook, CURVE_MONITORING, CURVE_MONITORING_LOCK, IS_PAUSED};
@@ -88,6 +89,19 @@ fn trigger_mode_value(s: &str) -> u8 {
 #[cfg(not(any(target_os = "linux", target_os = "windows")))]
 fn trigger_mode_value(_s: &str) -> u8 {
     0
+}
+
+#[derive(Clone, serde::Serialize)]
+struct UpdateAvailable {
+    version: String,
+    url: String,
+}
+
+#[tauri::command]
+fn get_available_update(
+    available: tauri::State<'_, Mutex<Option<UpdateAvailable>>>,
+) -> Option<UpdateAvailable> {
+    lock_unpoison(&available).clone()
 }
 
 #[tauri::command]
@@ -270,8 +284,10 @@ pub fn run() {
         }))
         .manage(monitor)
         .manage(config.clone())
+        .manage(Mutex::new(None::<UpdateAvailable>))
         .invoke_handler(tauri::generate_handler![
             get_config,
+            get_available_update,
             set_config,
             get_touch_status,
             refresh_inventory,
@@ -317,6 +333,18 @@ pub fn run() {
             monitor_clone.state.trigger_mode.store(
                 trigger_mode_value(&loaded_config.trigger_detection),
                 Ordering::SeqCst,
+            );
+
+            let update_config = config.clone();
+            let update_app = app.handle().clone();
+            update_check::spawn_checker(
+                move || read_unpoison(&update_config).check_for_updates,
+                move |version, url| {
+                    let update = UpdateAvailable { version, url };
+                    *lock_unpoison(&update_app.state::<Mutex<Option<UpdateAvailable>>>()) =
+                        Some(update.clone());
+                    let _ = update_app.emit("update-available", update);
+                },
             );
 
             let emitter = app.handle().clone();

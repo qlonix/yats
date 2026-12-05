@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { currentMonitor } from "@tauri-apps/api/window";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import LegacyScrollSettings from "./LegacyScrollSettings";
@@ -458,6 +459,9 @@ function App() {
   const [triggerDetection, setTriggerDetection] = useState("");
   const isWindows = navigator.userAgent.includes("Windows");
   const [showAbout, setShowAbout] = useState(false);
+  const [checkForUpdates, setCheckForUpdates] = useState(true);
+  const [availableUpdate, setAvailableUpdate] = useState(null);
+  const [dismissedVersion, setDismissedVersion] = useState(null);
   const [appVersion, setAppVersion] = useState("1.3.7");
   const [listeningForKey, setListeningForKey] = useState(false);
   const [sortField, setSortField] = useState("key");
@@ -511,6 +515,27 @@ function App() {
     };
   }, [showScrollTuning]);
 
+  useEffect(() => {
+    let active = true;
+    const subscription = listen("update-available", ({ payload }) => {
+      if (active) setAvailableUpdate(payload);
+    });
+
+    // The worker may have finished before the webview subscribed.
+    subscription.then(() => {
+      if (active) {
+        return invoke("get_available_update").then((update) => {
+          if (active && update) setAvailableUpdate((current) => current ?? update);
+        });
+      }
+    }).catch(console.error);
+
+    return () => {
+      active = false;
+      subscription.then((unlisten) => unlisten()).catch(console.error);
+    };
+  }, []);
+
   // Centralized robust save function
   const saveConfigWithLatest = async (overrides = {}) => {
     try {
@@ -529,6 +554,7 @@ function App() {
         linux_scroll_curve: overrides.linuxScrollCurve !== undefined ? overrides.linuxScrollCurve : linuxScrollCurve,
         palm_rejection: overrides.palmRejection !== undefined ? overrides.palmRejection : palmRejection,
         palm_rejection_delay_ms: overrides.palmRejectionDelay !== undefined ? parseInt(overrides.palmRejectionDelay) : palmRejectionDelay,
+        check_for_updates: overrides.checkForUpdates ?? checkForUpdates,
         trigger_detection: overrides.triggerDetection !== undefined ? overrides.triggerDetection : triggerDetection,
       };
 
@@ -621,6 +647,7 @@ function App() {
       setMappings(normalized);
       setReleaseDelay(config.release_delay_ms || 200);
       setTriggerDetection(config.trigger_detection || "");
+      setCheckForUpdates(config.check_for_updates ?? true);
       setScrollSensitivity(config.scroll_sensitivity ?? 1);
       setScrollSpeed(config.scroll_speed ?? 25);
       setScrollInvert(config.scroll_invert ?? true);
@@ -894,6 +921,17 @@ function App() {
       )}
 
       <header>
+        {availableUpdate && availableUpdate.version !== dismissedVersion && (
+          <div className="update-banner" role="status">
+            <span>A new version v{availableUpdate.version} is available</span>
+            <button type="button" onClick={() => openUrl(availableUpdate.url).catch(console.error)}>
+              Open Release Page
+            </button>
+            <button type="button" onClick={() => setDismissedVersion(availableUpdate.version)}>
+              Dismiss
+            </button>
+          </div>
+        )}
         <div className="header-top-row">
           <div className="title-group">
             <YatsLogo />
@@ -911,6 +949,18 @@ function App() {
             <label className="header-control-item">
               <input type="checkbox" checked={autoStart} onChange={toggleAutoStart} />
               Run on Startup
+            </label>
+            <label className="header-control-item">
+              <input
+                type="checkbox"
+                checked={checkForUpdates}
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  setCheckForUpdates(enabled);
+                  saveConfigWithLatest({ checkForUpdates: enabled });
+                }}
+              />
+              Check for updates automatically
             </label>
             <label className="header-control-item delay-control">
               Release Delay: <span className="value-display">{releaseDelay}</span>ms

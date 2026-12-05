@@ -5,8 +5,9 @@ use crate::{audit_log, read_unpoison, sync_monitor, write_unpoison};
 use glib::translate::{from_glib_full, ToGlibPtr};
 use gtk::gdk_pixbuf::Pixbuf;
 use gtk::prelude::*;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
+use std::process::Command;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, RwLock};
@@ -43,12 +44,14 @@ impl Settings {
 enum UiEvent {
     HideSettings,
     ScrollActivity(f64, f64),
+    UpdateAvailable(String, String),
 }
 
 pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Result<()> {
     #[allow(deprecated)]
     let (sender, receiver) = glib::MainContext::channel(glib::Priority::DEFAULT);
     let hide_sender = sender.clone();
+    let update_sender = sender.clone();
     let shell = Arc::new(Mutex::new(Some(ShellCallbacks {
         emit: Arc::new(move |name, payload| {
             if name == "scroll-activity" {
@@ -115,7 +118,14 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
             restoring_startup.set(false);
         }
     });
-    general.attach(&startup, 0, 0, 2, 1);
+    general.attach(&startup, 0, 0, 1, 1);
+    let updates = gtk::CheckButton::with_label("Check for updates automatically");
+    updates.set_active(read_unpoison(&config).check_for_updates);
+    let state = settings.clone();
+    updates.connect_toggled(move |button| {
+        state.update(|config| config.check_for_updates = button.is_active());
+    });
+    general.attach(&updates, 1, 0, 1, 1);
 
     let initial = read_unpoison(&config).clone();
     let release = delay_slider(10.0, 1000.0, 10.0, initial.release_delay_ms);
@@ -185,7 +195,27 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
         IS_PAUSED.store(paused, Ordering::SeqCst);
         audit_log(&format!("[SYSTEM] Pause state changed to: {paused}"));
     });
-    let _tray = tray(&window, &paused, app_icon.as_ref());
+    let footer = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let version = gtk::Label::new(Some(concat!("yats-light v", env!("CARGO_PKG_VERSION"))));
+    footer.pack_start(&version, false, false, 0);
+    let update_button = gtk::Button::new();
+    update_button.set_no_show_all(true);
+    footer.pack_end(&update_button, false, false, 0);
+    content.pack_end(&footer, false, false, 0);
+
+    let update_item = gtk::MenuItem::new();
+    update_item.set_no_show_all(true);
+    let _tray = tray(&window, &paused, app_icon.as_ref(), &update_item);
+
+    let release_url = Rc::new(RefCell::new(None::<String>));
+    update_button.connect_clicked({
+        let release_url = release_url.clone();
+        move |_| open_release_page(&release_url)
+    });
+    update_item.connect_activate({
+        let release_url = release_url.clone();
+        move |_| open_release_page(&release_url)
+    });
     let shell_window = window.clone();
     receiver.attach(None, move |event| {
         match event {
@@ -194,9 +224,24 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
                 audit_log("[HOOK] Close Window の対象が YATS 自身のため、外部クローズではなくウィンドウを隠した");
             }
             UiEvent::ScrollActivity(input, output) => tuning.activity(input, output),
+            UiEvent::UpdateAvailable(version, url) => {
+                *release_url.borrow_mut() = Some(url);
+                update_button.set_label(&format!("A new version v{version} is available"));
+                update_item.set_label(&format!("Update available: v{version}"));
+                update_button.show();
+                update_item.show();
+            }
         }
         glib::ControlFlow::Continue
     });
+    let update_config = config.clone();
+    crate::update_check::spawn_checker(
+        move || read_unpoison(&update_config).check_for_updates,
+        move |version, url| {
+            let _ = update_sender.send(UiEvent::UpdateAvailable(version, url));
+        },
+    );
+
     let poll_monitor = monitor.clone();
     glib::timeout_add_local(Duration::from_millis(500), move || {
         let text = if poll_monitor.is_touched() {
@@ -272,13 +317,27 @@ fn set_startup(enabled: bool) -> std::io::Result<()> {
     )
 }
 
-fn tray(window: &gtk::Window, paused: &gtk::CheckButton, app_icon: Option<&Pixbuf>) -> glib::Object {
+fn open_release_page(release_url: &RefCell<Option<String>>) {
+    if let Some(url) = release_url.borrow().clone() {
+        std::thread::spawn(move || {
+            let _ = Command::new("xdg-open").arg(url).status();
+        });
+    }
+}
+
+fn tray(
+    window: &gtk::Window,
+    paused: &gtk::CheckButton,
+    app_icon: Option<&Pixbuf>,
+    update_item: &gtk::MenuItem,
+) -> glib::Object {
     let menu = gtk::Menu::new();
     let open = gtk::MenuItem::with_label("Open Settings");
     let pause = gtk::CheckMenuItem::with_label("Pause");
     let quit = gtk::MenuItem::with_label("Quit");
     menu.append(&open);
     menu.append(&pause);
+    menu.append(update_item);
     menu.append(&quit);
     menu.show_all();
     open.connect_activate({

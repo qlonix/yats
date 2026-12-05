@@ -6,6 +6,8 @@ mod keyboard_hook;
 mod platform;
 #[path = "../../src-tauri/src/touchpad_monitor.rs"]
 mod touchpad_monitor;
+#[path = "../../src-tauri/src/update_check.rs"]
+mod update_check;
 
 mod curve;
 mod mappings;
