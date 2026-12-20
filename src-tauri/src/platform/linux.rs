@@ -168,30 +168,68 @@ pub fn execute_window_action(action: WindowAction) {
 
 /// スクロールの送信経路。Device = 仮想ホイール（ブラウザ向け）、
 /// Clicks = コアポインタのボタンイベント（それ以外）。
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum ScrollRoute {
     Device,
     Clicks,
 }
 static SCROLL_ROUTE: Mutex<Option<ScrollRoute>> = Mutex::new(None);
 
-/// スクロール開始時に、ポインタ下のウィンドウの WM_CLASS を見て
-/// 送信経路を決める。ブラウザ系（valuator を自分で読む）だけを
-/// 仮想ホイール経路にし、それ以外はクリック経路にする。
-pub fn prepare_scroll_route() {
-    let class = window_class_under_pointer().unwrap_or_default();
-    let browser = ["firefox", "zen", "chrom", "brave", "vivaldi", "opera", "edge"]
-        .iter()
-        .any(|token| class.contains(token));
-    let route = if browser {
+#[derive(Clone, Copy, Debug)]
+enum BrowserScrollMode {
+    Auto,
+    Smooth,
+    Clicks,
+}
+
+static BROWSER_SCROLL_MODE: Mutex<BrowserScrollMode> = Mutex::new(BrowserScrollMode::Auto);
+
+pub fn set_browser_scroll_route(mode: &str) {
+    *crate::lock_unpoison(&BROWSER_SCROLL_MODE) = match mode {
+        "smooth" => BrowserScrollMode::Smooth,
+        "clicks" => BrowserScrollMode::Clicks,
+        _ => BrowserScrollMode::Auto,
+    };
+}
+
+fn decide_scroll_route(class: &str, mode: BrowserScrollMode) -> ScrollRoute {
+    match mode {
+        BrowserScrollMode::Clicks => return ScrollRoute::Clicks,
+        BrowserScrollMode::Auto if class.contains("zen") || class.contains("chrom") => {
+            return ScrollRoute::Clicks;
+        }
+        _ => {}
+    }
+    if [
+        "firefox", "zen", "chrom", "brave", "vivaldi", "opera", "edge",
+    ]
+    .iter()
+    .any(|token| class.contains(token))
+    {
         ScrollRoute::Device
     } else {
         ScrollRoute::Clicks
-    };
+    }
+}
+
+/// スクロール開始時の設定とポインタ下の WM_CLASS から送信経路を決める。
+pub fn prepare_scroll_route() {
+    let class = window_class_under_pointer().unwrap_or_default();
+    let mode = *crate::lock_unpoison(&BROWSER_SCROLL_MODE);
+    let route = decide_scroll_route(&class, mode);
     crate::audit_log(&format!(
-        "[SCROLL] route={} (class={})",
-        if browser { "device" } else { "clicks" },
-        if class.is_empty() { "-" } else { &class }
+        "[SCROLL] route={} (class={}, mode={})",
+        if route == ScrollRoute::Device {
+            "device"
+        } else {
+            "clicks"
+        },
+        if class.is_empty() { "-" } else { &class },
+        match mode {
+            BrowserScrollMode::Auto => "auto",
+            BrowserScrollMode::Smooth => "smooth",
+            BrowserScrollMode::Clicks => "clicks",
+        }
     ));
     *crate::lock_unpoison(&SCROLL_ROUTE) = Some(route);
 }
@@ -314,9 +352,6 @@ static SCROLL_DEVICE_FAILED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 /// フォールバック（クリック送信）用に持ち越す 1/120 ノッチ単位の端数。
 static SCROLL_FALLBACK_REM: Mutex<i32> = Mutex::new(0);
-/// 高解像度ホイールの累計。1 ノッチ（120）を超えるたびに、離散イベント
-/// （REL_WHEEL）も併せて送るために使う。
-static SCROLL_HIRES_ACC: Mutex<i32> = Mutex::new(0);
 
 fn create_scroll_device() -> Option<evdev::uinput::VirtualDevice> {
     let mut keys = evdev::AttributeSet::<evdev::Key>::default();
@@ -364,36 +399,14 @@ fn send_scroll_hires(delta: i32) -> bool {
     let Some(dev) = guard.as_mut() else {
         return false;
     };
-    // 細かい刻みの HI_RES をそのまま送り、累計が 1 ノッチを超えたら
-    // REL_WHEEL（離散）も同じフレームで併せて送る（実機の hi-res
-    // ホイールと同じ作法）。この経路は valuator を自分で読むブラウザ
-    // 専用で、滑らかさはこの細かい刻みから来る。
-    let detents = {
-        let mut acc = crate::lock_unpoison(&SCROLL_HIRES_ACC);
-        *acc += delta;
-        let detents = *acc / 120;
-        *acc -= detents * 120;
-        detents
-    };
-    let mut events = Vec::with_capacity(3);
-    if detents != 0 {
-        events.push(evdev::InputEvent::new(
-            evdev::EventType::RELATIVE,
-            evdev::RelativeAxisType::REL_WHEEL.0,
-            detents,
-        ));
-    }
-    events.push(evdev::InputEvent::new(
+    // 離散の REL_WHEEL は併送せず、高解像度イベントだけを送る。
+    // SYN_REPORT は evdev の emit が自動で追加する。
+    dev.emit(&[evdev::InputEvent::new(
         evdev::EventType::RELATIVE,
         evdev::RelativeAxisType::REL_WHEEL_HI_RES.0,
         delta,
-    ));
-    events.push(evdev::InputEvent::new(
-        evdev::EventType::SYNCHRONIZATION,
-        evdev::Synchronization::SYN_REPORT.0,
-        0,
-    ));
-    dev.emit(&events).is_ok()
+    )])
+    .is_ok()
 }
 
 struct DragState {
@@ -591,4 +604,29 @@ pub fn move_dragged_window() {
 pub fn end_window_drag() {
     *crate::lock_unpoison(&DRAG_STATE) = None;
     crate::audit_log("[DRAG] end");
+}
+
+#[cfg(test)]
+mod scroll_route_tests {
+    use super::{decide_scroll_route, BrowserScrollMode::*, ScrollRoute};
+
+    #[test]
+    fn browser_scroll_routes() {
+        for (mode, class, expected) in [
+            (Auto, "firefox", ScrollRoute::Device),
+            (Auto, "navigator zen", ScrollRoute::Clicks),
+            (Auto, "google-chrome", ScrollRoute::Clicks),
+            (Auto, "brave", ScrollRoute::Device),
+            (Auto, "gnome-terminal", ScrollRoute::Clicks),
+            (Smooth, "navigator zen", ScrollRoute::Device),
+            (Smooth, "gnome-terminal", ScrollRoute::Clicks),
+            (Clicks, "firefox", ScrollRoute::Clicks),
+        ] {
+            assert_eq!(
+                decide_scroll_route(class, mode),
+                expected,
+                "{mode:?} {class}"
+            );
+        }
+    }
 }

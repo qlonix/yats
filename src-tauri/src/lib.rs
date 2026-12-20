@@ -135,6 +135,8 @@ fn set_config(
         trigger_mode_value(&new_config.trigger_detection),
         Ordering::SeqCst,
     );
+    #[cfg(target_os = "linux")]
+    platform::set_browser_scroll_route(&new_config.browser_scroll_route);
 
     new_config.save().map_err(|e| e.to_string())
 }
@@ -338,6 +340,8 @@ pub fn run() {
                 trigger_mode_value(&loaded_config.trigger_detection),
                 Ordering::SeqCst,
             );
+            #[cfg(target_os = "linux")]
+            platform::set_browser_scroll_route(&loaded_config.browser_scroll_route);
 
             let emitter = app.handle().clone();
             let hider = app.handle().clone();

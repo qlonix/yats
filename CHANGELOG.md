@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**日本語**
+
+### Added
+- Linux の通常版と軽量版に「Browser Scrolling」（Auto / Smooth / Clicks）を追加。現行の Zen Browser と Chrome は仮想ホイールのイベントを無視するため、既定の Auto では両ブラウザにボタンクリックを送信
+
+### Changed
+- Linux の仮想ホイールでは高解像度のスクロールイベントのみを送り、ノッチ単位の離散イベントの併送を廃止
+
+**English**
+
+### Added
+- Added Browser Scrolling (Auto / Smooth / Clicks) to both Linux editions. Current versions of Zen Browser and Chrome ignore virtual wheel events, so the default Auto mode sends button clicks to both browsers.
+
+### Changed
+- The Linux virtual wheel now sends high-resolution scroll events without accompanying discrete wheel events.
+
 ## [1.4.3] - 2026-11-30
 
 **日本語**

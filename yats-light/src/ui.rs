@@ -158,13 +158,35 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
         }
     });
 
+    let route = gtk::ComboBoxText::new();
+    for (id, label) in [("auto", "Auto"), ("smooth", "Smooth"), ("clicks", "Clicks")] {
+        route.append(Some(id), label);
+    }
+    if !route.set_active_id(Some(&initial.browser_scroll_route)) {
+        route.set_active_id(Some("auto"));
+    }
+    general.attach(&gtk::Label::new(Some("Browser Scrolling")), 0, 3, 1, 1);
+    general.attach(&route, 1, 3, 1, 1);
+    let hint = gtk::Label::new(Some(
+        "Auto uses smooth scrolling except in Zen/Chrome. Choose Clicks if browser scrolling does not work.",
+    ));
+    hint.set_line_wrap(true);
+    hint.set_max_width_chars(65);
+    general.attach(&hint, 0, 4, 2, 1);
+    let state = settings.clone();
+    route.connect_changed(move |combo| {
+        if let Some(id) = combo.active_id() {
+            state.update(|c| c.browser_scroll_route = id.to_string());
+        }
+    });
+
     let palm = gtk::CheckButton::with_label("Palm Rejection");
     palm.set_active(initial.palm_rejection);
-    general.attach(&palm, 0, 3, 1, 1);
+    general.attach(&palm, 0, 5, 1, 1);
     let palm_delay = delay_slider(100.0, 2000.0, 50.0, initial.palm_rejection_delay_ms);
     let palm_label = gtk::Label::new(Some("Palm Delay"));
-    general.attach(&palm_label, 0, 4, 1, 1);
-    general.attach(&palm_delay, 1, 4, 1, 1);
+    general.attach(&palm_label, 0, 6, 1, 1);
+    general.attach(&palm_delay, 1, 6, 1, 1);
     for widget in [
         palm_label.upcast_ref::<gtk::Widget>(),
         palm_delay.upcast_ref(),

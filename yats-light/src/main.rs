@@ -101,6 +101,8 @@ fn sync_monitor(monitor: &TouchpadMonitor, config: &AppConfig) {
         trigger_mode_value(&config.trigger_detection),
         Ordering::SeqCst,
     );
+    #[cfg(target_os = "linux")]
+    platform::set_browser_scroll_route(&config.browser_scroll_route);
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
