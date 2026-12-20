@@ -140,6 +140,12 @@ h1 {
   gap: 8px 20px;
 }
 
+#browser-scroll-hint {
+  color: #aaa;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
 .header-controls-grid select {
   min-width: 0;
 }

@@ -458,6 +458,8 @@ function App() {
   const [isTouched, setIsTouched] = useState(false);
   const [releaseDelay, setReleaseDelay] = useState(100);
   const [triggerDetection, setTriggerDetection] = useState("");
+  const [browserScrollRoute, setBrowserScrollRoute] = useState("auto");
+  const isLinux = navigator.userAgent.includes("Linux");
   const isWindows = navigator.userAgent.includes("Windows");
   const [showAbout, setShowAbout] = useState(false);
   const [checkForUpdates, setCheckForUpdates] = useState(true);
@@ -556,6 +558,7 @@ function App() {
         palm_rejection: overrides.palmRejection !== undefined ? overrides.palmRejection : palmRejection,
         palm_rejection_delay_ms: overrides.palmRejectionDelay !== undefined ? parseInt(overrides.palmRejectionDelay) : palmRejectionDelay,
         check_for_updates: overrides.checkForUpdates ?? checkForUpdates,
+        browser_scroll_route: overrides.browserScrollRoute ?? browserScrollRoute,
         trigger_detection: overrides.triggerDetection !== undefined ? overrides.triggerDetection : triggerDetection,
       };
 
@@ -647,6 +650,8 @@ function App() {
       });
       setMappings(normalized);
       setReleaseDelay(config.release_delay_ms || 200);
+      setBrowserScrollRoute(["smooth", "clicks"].includes(config.browser_scroll_route)
+        ? config.browser_scroll_route : "auto");
       setTriggerDetection(config.trigger_detection || "");
       setCheckForUpdates(config.check_for_updates ?? true);
       setScrollSensitivity(config.scroll_sensitivity ?? 1);
@@ -990,6 +995,27 @@ function App() {
               />
               Palm Rejection
             </label>
+            {isLinux && (
+              <>
+                <label className="header-control-item">
+                  Browser Scrolling:
+                  <select
+                    value={browserScrollRoute}
+                    aria-describedby="browser-scroll-hint"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setBrowserScrollRoute(val);
+                      saveConfigWithLatest({ browserScrollRoute: val });
+                    }}
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="smooth">Smooth</option>
+                    <option value="clicks">Clicks</option>
+                  </select>
+                </label>
+                <small id="browser-scroll-hint">Auto uses smooth scrolling except in Zen/Chrome. Choose Clicks if browser scrolling does not work.</small>
+              </>
+            )}
             <label className="header-control-item delay-control">
               <span>Release Delay:</span>
               <RangeInput

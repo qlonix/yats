@@ -72,8 +72,14 @@ pub struct AppConfig {
     /// （Linux は接触検出、Windows は移動検出 = どちらも従来の挙動）。
     #[serde(default = "default_trigger_detection")]
     pub trigger_detection: String,
+    #[serde(default = "default_browser_scroll_route")]
+    pub browser_scroll_route: String,
     #[serde(default = "default_check_for_updates")]
     pub check_for_updates: bool,
+}
+
+fn default_browser_scroll_route() -> String {
+    "auto".into()
 }
 
 fn default_check_for_updates() -> bool {
@@ -173,6 +179,7 @@ impl Default for AppConfig {
             palm_rejection: true,
             palm_rejection_delay_ms: 500,
             trigger_detection: String::new(),
+            browser_scroll_route: default_browser_scroll_route(),
             check_for_updates: default_check_for_updates(),
         }
     }
