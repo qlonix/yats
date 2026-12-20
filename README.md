@@ -24,6 +24,7 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
   - 加速度カーブをグラフで編集でき、出力軸 (Min/Max Scroll Output Speed) と入力軸の上限 (Max Input Speed) を変更すると、カーブが形を保ったまま伸縮します
   - 入力速度の上限の初期値は、接続中のモニタ幅から自動決定されます
   - 調整中は、現在のスクロール速度に対応する点がグラフ上にリアルタイムで表示されます
+- **更新通知**: GitHub Releases を確認し、新しいバージョンがあれば設定画面、トレイ、システム通知でお知らせします。設定で無効にできます
 
 ## 動作環境
 
@@ -132,6 +133,7 @@ Windows では Precision Touchpad 搭載機種でのみ使え、接触情報は�
 - **パーム判定の材料**: Windows の Precision Touchpad は、接触ごとに Confidence（本物の指かどうかの確信）ビットを付けて報告し、手のひらのような接触は Windows 側でポインタ操作から除外されます。YATS の Windows 版モニタも Confidence ありの接触だけを数えます。一方、Linux の evdev には Confidence 相当の情報がないため、YATS が接触面積の生値やタイピングの状況から自前で判定しています。
 - **タップでクリックとの関係**: Windows では Confidence のない接触はタップとしても扱われないため、「タップでクリック」を有効にしていてもタイピング中の誤タップはほとんど起きません。Linux では、置いた手のひらの動きを libinput がタップと判定してしまうことがあり、タイピング中にキャレットが飛ぶなどの誤動作の原因になります。YATS の利用時は、OS 側の「タップでクリック」を無効にするか、「入力中はタッチパッドを無効にする」（dwt）の併用を推奨します。
 - **操作感**: 接触検出では「触れている間」が条件なので、カーソルが静止していても指を置いたままキー操作ができます。移動検出では「動かした直後」が条件なので、完全に止まった状態からの押下は発火しませんが、その代わりタッチパッド以外のポインティングデバイスでも同じ操作ができます。どちらの方式も Windows / Linux の両方で使えます（Windows の接触検出は Precision Touchpad 搭載機種のみ）。
+- **ブラウザのスクロール**: Linux では仮想ホイールデバイスで滑らかにスクロールします。現行の Zen Browser と Chrome は仮想ホイールのイベントを無視するため、「Browser Scrolling」（Auto / Smooth / Clicks）の既定値 Auto では、両ブラウザにボタンクリックを送ります。他のブラウザでスクロールできない場合は Clicks を選んでください。
 
 ## 開発
 
@@ -169,6 +171,7 @@ YATS has two trigger detection methods, contact detection and movement detection
   - Edit the acceleration curve on a graph; changing the output axis range (Min/Max Scroll Output Speed) or the input axis limit (Max Input Speed) rescales the curve while preserving its shape
   - The input speed limit is initially determined automatically from your monitor width
   - While tuning, a live marker shows the point on the curve for your current scroll speed in real time
+- **Update notifications**: YATS checks GitHub Releases and announces new versions in the settings window, in the tray, and via a system notification. You can disable these checks in settings
 
 ## System Requirements
 
@@ -277,6 +280,7 @@ Combines contact and movement detection; it works with whichever method is avail
 - **Basis for palm rejection**: A Windows Precision Touchpad reports each contact with a Confidence bit (whether it is a real finger); palm-like contacts are excluded from pointer operation by Windows itself, and YATS's Windows monitor likewise counts only contacts with Confidence set. Linux evdev has no equivalent of Confidence, so YATS classifies contacts itself from raw contact size and typing context.
 - **Interaction with tap-to-click**: On Windows, a contact without Confidence is never treated as a tap, so tap-to-click can stay enabled with almost no stray taps while typing. On Linux, a resting palm that shifts can be classified as a tap by libinput, which moves the text caret mid-typing and garbles input. When using YATS, we recommend disabling OS tap-to-click, or combining it with "disable while typing" (dwt).
 - **Feel**: With contact detection the condition is "while touching", so you can operate with the cursor perfectly still, finger resting on the pad. With movement detection the condition is "right after moving", so a press from a complete standstill does not trigger — but the same operation works with any pointing device, not just touchpads. Both methods are available on both Windows and Linux (contact detection on Windows requires a Precision Touchpad).
+- **Browser scrolling**: On Linux, YATS uses a virtual wheel device for smooth scrolling. Current versions of Zen Browser and Chrome ignore its events, so the default Auto mode in Browser Scrolling (Auto / Smooth / Clicks) sends button clicks to those browsers. If scrolling fails in another browser, choose Clicks.
 
 ## Development
 

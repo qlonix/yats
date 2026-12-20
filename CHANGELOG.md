@@ -11,21 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-20
+
 **日本語**
 
 ### Added
 - Linux の通常版と軽量版に「Browser Scrolling」（Auto / Smooth / Clicks）を追加。現行の Zen Browser と Chrome は仮想ホイールのイベントを無視するため、既定の Auto では両ブラウザにボタンクリックを送信
+- 通常版と軽量版に更新通知を追加。起動時と以後24時間ごとに GitHub Releases を確認し、新しいバージョンがあれば設定画面のバナー、トレイのメニュー項目、システム通知（バージョンごとに1回）でお知らせします。自動ダウンロードや自動インストールは行いません。「Check for updates automatically」で無効にできます。今回が初搭載のため、通知は次のリリースからです
+- 軽量版の設定画面にバージョンを表示
 
 ### Changed
 - Linux の仮想ホイールでは高解像度のスクロールイベントのみを送り、ノッチ単位の離散イベントの併送を廃止
+- 設定画面のヘッダーを2列に揃え、スライダーの現在値までの部分を塗りつぶして位置を見やすく改善
 
 **English**
 
 ### Added
 - Added Browser Scrolling (Auto / Smooth / Clicks) to both Linux editions. Current versions of Zen Browser and Chrome ignore virtual wheel events, so the default Auto mode sends button clicks to both browsers.
+- Both editions now check GitHub Releases at startup and every 24 hours. A settings banner, a tray menu item, and a system notification (once per version) announce new versions. YATS never downloads or installs updates automatically. Turn off "Check for updates automatically" to disable checks. This feature debuts in 1.4.4, so notifications start with the next release.
+- The light edition now shows its version in the settings window.
 
 ### Changed
 - The Linux virtual wheel now sends high-resolution scroll events without accompanying discrete wheel events.
+- Aligned settings in two columns in the header. Slider tracks now fill up to the current value to make it easier to see.
 
 ## [1.4.3] - 2026-11-30
 

@@ -93,8 +93,10 @@ sudo apt install ./YATS_<バージョン>_amd64.deb
 | 項目 | 説明 |
 |---|---|
 | Run on Startup | OS の起動時に YATS を自動起動します |
+| Check for updates automatically | 起動時と以後24時間ごとに GitHub Releases を確認し、新しいバージョンがあれば通知します。自動でダウンロードやインストールは行いません |
 | Release Delay | トリガーが有効な猶予時間（ms）。接触検出では「指を離してから」、移動検出では「カーソルが止まってから」の猶予として働きます（第6章） |
 | Trigger Detection | 検出方式の切り替え。Contact (Touchpad) / Movement (Any Device) / Auto (Both)（第6章） |
+| Browser Scrolling（Linux のみ） | Auto（既定）では Zen Browser と Chrome にボタンクリックを送り、他のブラウザでは仮想ホイールで滑らかにスクロールします。Smooth は常に仮想ホイール、Clicks は常にボタンクリックを使います。スクロールできない場合は Clicks を選んでください |
 | Palm Rejection | パームリジェクション（タイピング中の誤発火防止）の有効／無効（第8章） |
 | Palm Delay | Palm Rejection が有効なときに表示されます。最後の打鍵からこの時間内のキー押下をトリガーとして扱いません（第8章） |
 
