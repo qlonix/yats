@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**日本語**
+
+### Changed
+- 通常版のトレイでアプリ名とバージョンのラベルを削除し、アイコンのみを表示するように変更。バージョンは引き続きツールチップとトレイメニューで確認できます
+
+**English**
+
+### Changed
+- The regular edition now shows only the tray icon. Removed the app name and version label beside it. The version remains available in the tooltip and tray menu.
+
 ## [1.4.4] - 2026-12-20
 
 **日本語**
