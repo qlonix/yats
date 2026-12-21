@@ -971,14 +971,14 @@ function App() {
             <label className="header-control-item">
               Trigger Detection:
               <select
-                value={triggerDetection || (isWindows ? "movement" : "contact")}
+                value={triggerDetection || "movement"}
                 onChange={(e) => {
                   const val = e.target.value;
                   setTriggerDetection(val);
                   saveConfigWithLatest({ triggerDetection: val });
                 }}
               >
-                <option value="contact">Contact (Touchpad)</option>
+                <option value="contact">Contact (Touchpad, Experimental)</option>
                 <option value="movement">Movement (Any Device)</option>
                 <option value="auto">Auto (Both)</option>
               </select>

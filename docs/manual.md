@@ -15,11 +15,11 @@ YATS は「ポインティング中である」という状態を検出してい
 
 | 方式 | 条件 | 特徴 |
 |---|---|---|
-| 接触検出 (Contact) | タッチパッドに指が触れている間 | カーソルが静止していても発火する。ThumbSense と同じ方式 |
+| 接触検出 (Contact, 実験的) | タッチパッドに指が触れている間 | カーソルが静止していても発火する。ThumbSense と同じ方式 |
 | 移動検出 (Movement) | カーソルが動いてから Release Delay 以内 | マウスやトラックポイントなど、あらゆるポインティングデバイスで使える |
 | 自動 (Auto) | 上記のどちらか | 接触検出と移動検出の併用 |
 
-方式は設定画面の **Trigger Detection** で切り替えます（第6章）。既定は Linux が接触検出、Windows が移動検出です。Windows で接触検出を使うには Precision Touchpad (PTP) が必要です。
+方式は設定画面の **Trigger Detection** で切り替えます（第6章）。既定は Windows / Linux ともに移動検出です。Windows で接触検出を使うには Precision Touchpad (PTP) が必要です。
 
 ## 2. 動作環境
 
@@ -95,7 +95,7 @@ sudo apt install ./YATS_<バージョン>_amd64.deb
 | Run on Startup | OS の起動時に YATS を自動起動します |
 | Check for updates automatically | 起動時と以後24時間ごとに GitHub Releases を確認し、新しいバージョンがあれば通知します。自動でダウンロードやインストールは行いません |
 | Release Delay | トリガーが有効な猶予時間（ms）。接触検出では「指を離してから」、移動検出では「カーソルが止まってから」の猶予として働きます（第6章） |
-| Trigger Detection | 検出方式の切り替え。Contact (Touchpad) / Movement (Any Device) / Auto (Both)（第6章） |
+| Trigger Detection | 検出方式の切り替え。Contact (Touchpad, Experimental) / Movement (Any Device)（既定） / Auto (Both)（第6章） |
 | Browser Scrolling（Linux のみ） | Auto（既定）では Zen Browser と Chrome にボタンクリックを送り、他のブラウザでは仮想ホイールで滑らかにスクロールします。Smooth は常に仮想ホイール、Clicks は常にボタンクリックを使います。スクロールできない場合は Clicks を選んでください |
 | Palm Rejection | パームリジェクション（タイピング中の誤発火防止）の有効／無効（第8章） |
 | Palm Delay | Palm Rejection が有効なときに表示されます。最後の打鍵からこの時間内のキー押下をトリガーとして扱いません（第8章） |
@@ -116,14 +116,14 @@ sudo apt install ./YATS_<バージョン>_amd64.deb
 
 ## 6. トリガー検出方式（Trigger Detection）
 
-### 6.1 Contact (Touchpad) — 接触検出
+### 6.1 Contact (Touchpad, Experimental) — 接触検出
 
 タッチパッドへの接触そのものを検出します。指が触れている間はずっと有効なので、カーソルが完全に止まっていてもキー操作ができます。指を離した後も、Release Delay の間は有効です（離した直後の押し間違いを拾うための猶予です）。
 
-- Linux: 標準の evdev 経由で検出するためベンダー非依存です（Synaptics / ALPS 以外でも動作します）
+- Linux: 標準の evdev 経由で検出するためベンダー非依存です（Synaptics / ALPS 以外でも動作します）。タッチパッドに手のひらを置いたままにすると、誤発火することがあります。
 - Windows: Precision Touchpad 搭載機種でのみ使えます
 
-### 6.2 Movement (Any Device) — 移動検出
+### 6.2 Movement (Any Device) — 移動検出（Windows / Linux ともに既定）
 
 カーソルが動いてから Release Delay 以内のキー押下をトリガーとします。タッチパッドでなくても、マウス、トラックポイント、その他のポインティングデバイス全般で使えます。完全に止まった状態からの押下は発火しません。
 

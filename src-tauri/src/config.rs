@@ -68,8 +68,7 @@ pub struct AppConfig {
     #[serde(default = "default_palm_rejection_delay")]
     pub palm_rejection_delay_ms: u64,
     /// トリガー検出方式: "contact"（接触検出）/ "movement"（移動検出）/
-    /// "auto"（両方）。"" は未設定で、既定はプラットフォーム依存
-    /// （Linux は接触検出、Windows は移動検出 = どちらも従来の挙動）。
+    /// "auto"（両方）。"" は未設定で、既定は Windows / Linux ともに移動検出。
     #[serde(default = "default_trigger_detection")]
     pub trigger_detection: String,
     #[serde(default = "default_browser_scroll_route")]

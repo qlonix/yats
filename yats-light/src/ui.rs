@@ -140,7 +140,7 @@ pub fn run(config: Arc<RwLock<AppConfig>>, show_settings: bool) -> std::io::Resu
 
     let trigger = gtk::ComboBoxText::new();
     for (id, label) in [
-        ("contact", "Contact (Touchpad)"),
+        ("contact", "Contact (Touchpad, Experimental)"),
         ("movement", "Movement (Any Device)"),
         ("auto", "Auto (Both)"),
     ] {

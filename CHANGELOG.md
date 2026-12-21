@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**日本語**
+
+### Changed
+- Linux でタッチパッドに手のひらを置いたままにすると接触検出で誤発火することがあるため、トリガー検出の既定を接触検出から移動検出に変更。明示的に設定した検出方式はそのまま維持
+- 通常版と軽量版の設定画面で接触検出（Contact）に「Experimental」と表示
+
+**English**
+
+### Changed
+- Changed the default trigger detection on Linux from Contact to Movement because resting a palm on the touchpad could cause false triggers in Contact mode. Explicitly saved settings are unchanged.
+- Labeled Contact as Experimental in both editions.
+
 ## [1.4.4] - 2026-12-20
 
 **日本語**

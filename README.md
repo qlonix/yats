@@ -110,13 +110,13 @@ chmod +x yats_*.AppImage
 
 ## トリガー検出
 
-YATS のトリガー検出には「接触検出」と「移動検出」の2方式があり、Windows / Linux のどちらでも両方を使えます。設定の「Trigger Detection」で切り替えます。既定は Linux が接触検出、Windows が移動検出です。
+YATS のトリガー検出には「接触検出」と「移動検出」の2方式があり、Windows / Linux のどちらでも両方を使えます。設定の「Trigger Detection」で切り替えます。既定は Windows / Linux ともに移動検出です。
 
-### 接触検出 (Contact)
+### 接触検出 (Contact, 実験的)
 
 タッチパッドへの接触そのものを検出します。カーソルが止まっていても、指が触れている間（および指を離してから Release Delay の間）のキー押下でトリガーが発火します。ThumbSense と同じ方式です。
 
-Linux では標準の evdev インターフェース経由で検出するのでベンダーに依存せず、接触状態を evdev で取得できるタッチパッドであれば動作します。パームリジェクションとして、接触面積による手のひら判定も行います。
+Linux では標準の evdev インターフェース経由で検出するのでベンダーに依存せず、接触状態を evdev で取得できるタッチパッドであれば動作します。パームリジェクションとして、接触面積による手のひら判定も行いますが、タッチパッドに手のひらを置いたままにすると、誤発火することがあります。
 
 Windows では Precision Touchpad 搭載機種でのみ使え、接触情報はパームリジェクションにも利用します。
 
@@ -257,13 +257,13 @@ It starts in the system tray. Open settings from the tray menu or run `yats-ligh
 
 ## Trigger Detection
 
-YATS has two trigger detection methods — contact detection and movement detection — and both are available on both Windows and Linux. Switch between them in the "Trigger Detection" setting. The default is contact detection on Linux and movement detection on Windows.
+YATS has two trigger detection methods — contact detection and movement detection — and both are available on both Windows and Linux. Switch between them in the "Trigger Detection" setting. Movement detection is the default on both Windows and Linux.
 
-### Contact Detection (Contact)
+### Contact Detection (Contact, Experimental)
 
 Detects actual contact with the touchpad. A key press triggers while your finger is touching (and for the Release Delay after you lift it), even when the cursor is perfectly still. This is the same method as ThumbSense.
 
-On Linux, detection goes through the standard evdev interface, so it is vendor-independent: any touchpad that exposes its contact state via evdev works. Contacts are also classified by size for palm rejection.
+On Linux, detection goes through the standard evdev interface, so it is vendor-independent: any touchpad that exposes its contact state via evdev works. Contacts are also classified by size for palm rejection, but resting your palm on the touchpad can still cause false triggers.
 
 On Windows, contact detection is available only on machines with a Precision Touchpad, and contact information is used for palm rejection as well.
 
