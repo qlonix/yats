@@ -14,11 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **日本語**
 
 ### Changed
+- Linux でタッチパッドに手のひらを置いたままにすると接触検出で誤発火することがあるため、トリガー検出の既定を接触検出から移動検出に変更。明示的に設定した検出方式はそのまま維持
+- 通常版と軽量版の設定画面で接触検出（Contact）に「Experimental」と表示
 - 通常版のトレイでアプリ名とバージョンのラベルを削除し、アイコンのみを表示するように変更。バージョンは引き続きツールチップとトレイメニューで確認できます
 
 **English**
 
 ### Changed
+- Changed the default trigger detection on Linux from Contact to Movement because resting a palm on the touchpad could cause false triggers in Contact mode. Explicitly saved settings are unchanged.
+- Labeled Contact as Experimental in both editions.
 - The regular edition now shows only the tray icon. Removed the app name and version label beside it. The version remains available in the tooltip and tray menu.
 
 ## [1.4.4] - 2026-12-20

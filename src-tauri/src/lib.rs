@@ -68,24 +68,14 @@ fn start_audit_worker() {
 }
 
 /// 設定の検出方式文字列をモニタ側の数値表現に変換する
-/// （0=接触検出, 1=移動検出, 2=自動）。未設定（""）の場合の既定は
-/// プラットフォームで異なる: Linux は接触検出、Windows は移動検出
-/// （どちらも従来の挙動）。
-#[cfg(target_os = "linux")]
-fn trigger_mode_value(s: &str) -> u8 {
-    match s {
-        "movement" => 1,
-        "auto" => 2,
-        _ => 0,
-    }
-}
-
-#[cfg(target_os = "windows")]
+/// （0=接触検出, 1=移動検出, 2=自動）。未設定（""）の場合は移動検出。
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 fn trigger_mode_value(s: &str) -> u8 {
     match s {
         "contact" => 0,
+        "" | "movement" => 1,
         "auto" => 2,
-        _ => 1,
+        _ => u8::from(cfg!(target_os = "windows")),
     }
 }
 
