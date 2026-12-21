@@ -32,7 +32,7 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
 |---|---|---|
 | OS | Windows 10 / 11（64bit） | 通常版は 64bit ディストリビューション（glibc 2.35 以降。Ubuntu 22.04 以降相当）。32bit (i386) 向けは軽量版（yats-light、Debian 12 系） |
 | アーキテクチャ | x86_64 | x86_64（通常版）／ i386（軽量版） |
-| その他 | Microsoft Edge WebView2 ランタイム（通常は OS に含まれています） | X11 セッション推奨（Wayland では一部機能に制限あり。下記「既知の制限」参照） |
+| その他 | Microsoft Edge WebView2 ランタイム（通常は OS に含まれています） | X11（Xorg）セッション必須（Wayland では動作しません。下記「既知の制限」参照） |
 
 - Windows のパームリジェクションは Precision Touchpad（PTP）搭載機種で動作します。それ以外のポインティングデバイスでも、カーソル移動をトリガーとする基本機能は利用できます。
 - Linux ではデバイスアクセス権限の設定が必要です（下記「必須要件」参照）。
@@ -99,7 +99,7 @@ chmod +x yats_*.AppImage
 
 #### 既知の制限 (Linux)
 - **パームリジェクション（発展途上）**: Linux 版のパームリジェクションは現在も改善中です。接触面積による手のひら判定と、タイピング直後のキー押下の抑止（Palm Delay）を組み合わせていますが、デバイスや使い方によっては、意図した操作が抑止されたり、タイピング中の誤発火が残ったりする場合があります。
-- **Wayland 環境**: ウィンドウ操作（`xdotool` を使用する機能）は Wayland 上では動作しない場合があります。リマップやスクロール機能は動作します。
+- **Wayland 環境**: クリック・スクロール・ウィンドウ操作の送信は X11 前提のため、Wayland セッションでは動作しません。ログイン画面で Xorg（X11）セッションを選んでください。
 - **権限**: デバイスへのアクセス権限が不足していると、キーのリマップが機能しません。必ず上記の udev ルールまたはグループ設定を確認してください。
 
 ## 軽量版（yats-light）― 32bit 版
@@ -179,7 +179,7 @@ YATS has two trigger detection methods, contact detection and movement detection
 |---|---|---|
 | OS | Windows 10 / 11 (64-bit) | Regular edition: 64-bit distribution (glibc 2.35 or later, equivalent to Ubuntu 22.04 or later). For 32-bit (i386), the light edition (yats-light, Debian 12 family) is the build to use |
 | Architecture | x86_64 | x86_64 (regular) / i386 (light) |
-| Other | Microsoft Edge WebView2 Runtime (normally included with the OS) | X11 session recommended (some features are limited on Wayland; see "Known Limitations" below) |
+| Other | Microsoft Edge WebView2 Runtime (normally included with the OS) | X11 (Xorg) session required (does not work on Wayland; see "Known Limitations" below) |
 
 - Palm rejection on Windows works on machines with a Precision Touchpad (PTP). The basic features, which use cursor movement as the trigger, also work with other pointing devices.
 - On Linux, device access permissions must be configured (see "Requirements" below).
@@ -246,7 +246,7 @@ chmod +x yats_*.AppImage
 
 #### Known Limitations (Linux)
 - **Palm Rejection (work in progress)**: Palm rejection on Linux is still being improved. It combines contact-size classification with suppression of key presses right after typing (Palm Delay), but depending on your device and usage, intended actions may occasionally be suppressed, or stray triggers may still slip through while typing.
-- **Wayland Environment**: Window operations (functions using `xdotool`) may not work on Wayland. Remapping and scrolling functions will work.
+- **Wayland Environment**: Click, scroll, and window operations are sent through X11, so YATS does not work in a Wayland session. Choose an Xorg (X11) session at the login screen.
 - **Permissions**: If access permissions to the device are insufficient, key remapping will not function. Be sure to check the above udev rules or group settings.
 
 ## Light Edition (yats-light) — the 32-bit build
