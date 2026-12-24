@@ -36,7 +36,6 @@
     "longDescription": "YATS is a cross-platform utility that enhances touchpad functionality by providing custom shortcuts and gesture support. It allows users to assign keyboard shortcuts to touchpad gestures for improved productivity.",
     "targets": [
       "nsis",
-      "msi",
       "deb",
       "appimage"
     ],
