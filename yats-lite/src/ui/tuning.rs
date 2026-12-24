@@ -216,11 +216,11 @@ fn initialize(c: &mut AppConfig, ctx: &egui::Context) {
     }
     c.linux_max_input_speed = c.linux_max_input_speed.clamp(1000, 20000);
     let max = c.linux_max_input_speed as f32;
-    c.linux_min_scroll_speed = c.linux_min_scroll_speed.round().clamp(0., 1999.);
+    c.linux_min_scroll_speed = c.linux_min_scroll_speed.round().clamp(0., 9999.);
     c.linux_max_scroll_speed = c
         .linux_max_scroll_speed
         .round()
-        .clamp(c.linux_min_scroll_speed + 1., 2000.);
+        .clamp(c.linux_min_scroll_speed + 1., 10000.);
     let default = c.linux_scroll_curve_is_default || c.linux_scroll_curve.len() < 2;
     if default {
         c.linux_scroll_curve = AppConfig::default().linux_scroll_curve;
@@ -271,7 +271,7 @@ fn controls(ui: &mut Ui, c: &mut AppConfig) -> bool {
             .text("Min Scroll Output Speed"),
     );
     ui.add(
-        Slider::new(&mut high, low + 1.0..=2000.)
+        Slider::new(&mut high, low + 1.0..=10000.)
             .integer()
             .text("Max Scroll Output Speed"),
     );

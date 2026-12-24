@@ -88,7 +88,7 @@ impl Tuning {
             .build();
         content.pack_start(&grid, false, false, 0);
         let minimum = spin(&grid, 0, "Min Scroll Output Speed", 0.0, max - 1.0, min);
-        let maximum = spin(&grid, 1, "Max Scroll Output Speed", min + 1.0, 2000.0, max);
+        let maximum = spin(&grid, 1, "Max Scroll Output Speed", min + 1.0, 10000.0, max);
         let input_speed = spin(&grid, 2, "Max Input Speed (0 = auto)", 0.0, 20000.0, input);
         let input_scale =
             gtk::Scale::with_range(gtk::Orientation::Horizontal, 1000.0, 20000.0, 100.0);
@@ -180,7 +180,7 @@ impl Tuning {
                     });
                     if let Some(other) = other.upgrade() {
                         if editing_minimum {
-                            other.set_range(new_min as f64 + 1.0, 2000.0);
+                            other.set_range(new_min as f64 + 1.0, 10000.0);
                         } else {
                             other.set_range(0.0, new_max as f64 - 1.0);
                         }
@@ -302,11 +302,11 @@ fn add_scale(grid: &gtk::Grid, row: i32, scale: &gtk::Scale) {
 }
 
 fn output_range(config: &AppConfig) -> (f32, f32) {
-    let min = config.linux_min_scroll_speed.round().clamp(0.0, 1999.0);
+    let min = config.linux_min_scroll_speed.round().clamp(0.0, 9999.0);
     let max = config
         .linux_max_scroll_speed
         .round()
-        .clamp(min + 1.0, 2000.0);
+        .clamp(min + 1.0, 10000.0);
     (min, max)
 }
 
