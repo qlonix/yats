@@ -89,10 +89,34 @@ fn label(key: &Key) -> String {
     .into()
 }
 
+enum StepEdit {
+    Up,
+    Down,
+    Delete,
+}
+
+fn edit_step(steps: &mut Vec<Vec<Key>>, index: usize, edit: StepEdit) {
+    if index >= steps.len() {
+        return;
+    }
+    match edit {
+        StepEdit::Up if index > 0 => steps.swap(index, index - 1),
+        StepEdit::Down if index + 1 < steps.len() => steps.swap(index, index + 1),
+        StepEdit::Delete => {
+            steps.remove(index);
+        }
+        _ => {}
+    }
+}
+
+fn chord_label(keys: &[Key]) -> String {
+    keys.iter().map(label).collect::<Vec<_>>().join(" + ")
+}
+
 fn sequence(steps: &[Vec<Key>]) -> String {
     steps
         .iter()
-        .map(|keys| keys.iter().map(label).collect::<Vec<_>>().join(" + "))
+        .map(|keys| chord_label(keys))
         .collect::<Vec<_>>()
         .join(" , ")
 }
@@ -417,7 +441,42 @@ impl Editor {
                     .max_height(200.)
                     .stick_to_bottom(true)
                     .show(ui, |ui| {
-                        ui.label(sequence(steps));
+                        if steps.is_empty() {
+                            ui.label("(no steps yet)");
+                        }
+                        let mut edit = None;
+                        for (i, chord) in steps.iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.label(format!("{}.", i + 1));
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if ui.small_button("Delete").clicked() {
+                                            edit = Some((i, StepEdit::Delete));
+                                        }
+                                        if ui
+                                            .add_enabled(
+                                                i + 1 < steps.len(),
+                                                egui::Button::new("Down").small(),
+                                            )
+                                            .clicked()
+                                        {
+                                            edit = Some((i, StepEdit::Down));
+                                        }
+                                        if ui
+                                            .add_enabled(i > 0, egui::Button::new("Up").small())
+                                            .clicked()
+                                        {
+                                            edit = Some((i, StepEdit::Up));
+                                        }
+                                        ui.add(egui::Label::new(chord_label(chord)).wrap());
+                                    },
+                                );
+                            });
+                        }
+                        if let Some((i, action)) = edit {
+                            edit_step(steps, i, action);
+                        }
                     });
                 ui.horizontal(|ui| {
                     if ui.button("Undo").clicked() {
@@ -459,6 +518,28 @@ fn choice<T: PartialEq + std::fmt::Debug>(ui: &mut Ui, value: &mut T, choices: [
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn moves_steps_within_bounds() {
+        let mut steps = vec![vec![Key::KeyA, Key::KeyB], vec![Key::KeyC]];
+        let original = steps.clone();
+        edit_step(&mut steps, 0, StepEdit::Up);
+        edit_step(&mut steps, 1, StepEdit::Down);
+        edit_step(&mut steps, 2, StepEdit::Up);
+        assert_eq!(steps, original);
+        edit_step(&mut steps, 0, StepEdit::Down);
+        assert_eq!(steps, vec![vec![Key::KeyC], vec![Key::KeyA, Key::KeyB]]);
+        edit_step(&mut steps, 1, StepEdit::Up);
+        assert_eq!(steps, original);
+    }
+
+    #[test]
+    fn deletes_only_the_selected_step() {
+        let mut steps = vec![vec![Key::KeyA], vec![Key::KeyB], vec![Key::KeyC]];
+        edit_step(&mut steps, 1, StepEdit::Delete);
+        edit_step(&mut steps, 2, StepEdit::Delete);
+        assert_eq!(steps, vec![vec![Key::KeyA], vec![Key::KeyC]]);
+    }
+
     #[test]
     fn records_ordered_chords_without_auto_repeat() {
         let mut editor = Editor {
