@@ -55,18 +55,46 @@ fn new_action(i: usize, previous: &Action) -> Action {
 }
 
 fn label(key: &Key) -> String {
-    let name = format!("{key:?}");
-    name.strip_prefix("Key")
-        .or_else(|| name.strip_prefix("Num").filter(|s| s.len() == 1))
-        .unwrap_or(&name)
-        .into()
+    use Key::*;
+    match key {
+        ShiftLeft | ShiftRight => "Shift",
+        ControlLeft | ControlRight => "Ctrl",
+        Alt | AltGr => "Alt",
+        MetaLeft | MetaRight => "Win",
+        LeftArrow => "Left",
+        RightArrow => "Right",
+        UpArrow => "Up",
+        DownArrow => "Down",
+        Return => "Enter",
+        Escape => "Esc",
+        CapsLock => "Caps",
+        KpMultiply => "Num*",
+        KpDivide => "Num/",
+        KpPlus => "Num+",
+        KpMinus => "Num-",
+        KpDelete => "Num.", // rdev 0.5 calls the keypad decimal key KpDelete.
+        KpReturn => "NumEnter",
+        _ => {
+            let name = format!("{key:?}");
+            if let Some(digit) = name.strip_prefix("Kp").filter(|s| s.len() == 1) {
+                return format!("Num{digit}");
+            }
+            return name
+                .strip_prefix("Key")
+                .or_else(|| name.strip_prefix("Num").filter(|s| s.len() == 1))
+                .unwrap_or(&name)
+                .into();
+        }
+    }
+    .into()
 }
+
 fn sequence(steps: &[Vec<Key>]) -> String {
     steps
         .iter()
         .map(|keys| keys.iter().map(label).collect::<Vec<_>>().join(" + "))
         .collect::<Vec<_>>()
-        .join(" → ")
+        .join(" , ")
 }
 
 fn engine_key(key: egui::Key) -> Option<Key> {
@@ -467,7 +495,55 @@ mod tests {
         for i in 0..LABELS.len() {
             assert_eq!(index(&new_action(i, &Action::WindowDrag)), i);
         }
-        assert_eq!(label(&Key::KeyJ), "J");
+    }
+
+    #[test]
+    fn key_labels() {
+        use Key::*;
+        for (key, expected) in [
+            (ShiftLeft, "Shift"),
+            (ShiftRight, "Shift"),
+            (ControlLeft, "Ctrl"),
+            (ControlRight, "Ctrl"),
+            (Alt, "Alt"),
+            (AltGr, "Alt"),
+            (MetaLeft, "Win"),
+            (MetaRight, "Win"),
+            (LeftArrow, "Left"),
+            (RightArrow, "Right"),
+            (UpArrow, "Up"),
+            (DownArrow, "Down"),
+            (Return, "Enter"),
+            (Escape, "Esc"),
+            (CapsLock, "Caps"),
+            (Kp0, "Num0"),
+            (Kp9, "Num9"),
+            (KpMultiply, "Num*"),
+            (KpDivide, "Num/"),
+            (KpPlus, "Num+"),
+            (KpMinus, "Num-"),
+            (KpDelete, "Num."),
+            (KpReturn, "NumEnter"),
+            (KeyJ, "J"),
+            (PageDown, "PageDown"),
+        ] {
+            assert_eq!(label(&key), expected, "{key:?}");
+        }
         assert_eq!(label(&Key::Num2), "2");
+    }
+
+    #[test]
+    fn sequence_distinguishes_chords_from_simultaneous_keys() {
+        use Key::*;
+        assert_eq!(
+            sequence(&[
+                vec![ShiftLeft],
+                vec![KeyA],
+                vec![KeyS],
+                vec![KeyD],
+                vec![ControlLeft, KeyA]
+            ]),
+            "Shift , A , S , D , Ctrl + A"
+        );
     }
 }
