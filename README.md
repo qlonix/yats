@@ -41,7 +41,7 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
 
 ### Windows
 
-インストーラー（.msi または .exe）をダウンロードして実行してください。
+インストーラー（.exe）をダウンロードして実行してください。
 
 > [!NOTE]
 > **「Windows によって PC が保護されました」と表示される場合**  
@@ -188,7 +188,7 @@ YATS has two trigger detection methods, contact detection and movement detection
 
 ### Windows
 
-Download and run the installer (.msi or .exe).
+Download and run the installer (.exe).
 
 > [!NOTE]
 > **If "Windows protected your PC" appears**  
