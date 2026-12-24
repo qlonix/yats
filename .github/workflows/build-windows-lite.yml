@@ -1,0 +1,28 @@
+name: Build Windows Lite
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            yats-lite/target
+          key: ${{ runner.os }}-yats-lite-${{ hashFiles('yats-lite/Cargo.lock') || hashFiles('yats-lite/Cargo.toml') }}
+      - name: Build YATS Lite
+        working-directory: yats-lite
+        run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YATS-windows-lite
+          path: yats-lite/target/release/yats-lite.exe
+          if-no-files-found: error
