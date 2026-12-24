@@ -132,14 +132,8 @@ impl Default for AppConfig {
         // デフォルトマッピング (v2.4.0)
         mappings.insert(Key::KeyD, Action::MouseClick(MouseButton::Right));
         mappings.insert(Key::KeyF, Action::MouseClick(MouseButton::Left));
-        mappings.insert(
-            Key::KeyG,
-            Action::KeyMacro(vec![vec![Key::Alt, Key::LeftArrow]]),
-        );
-        mappings.insert(
-            Key::KeyH,
-            Action::KeyMacro(vec![vec![Key::Alt, Key::RightArrow]]),
-        );
+        mappings.insert(Key::KeyG, Action::BrowserBack);
+        mappings.insert(Key::KeyH, Action::BrowserForward);
         mappings.insert(Key::KeyJ, Action::MouseClick(MouseButton::Left));
         mappings.insert(Key::KeyK, Action::MouseClick(MouseButton::Right));
         mappings.insert(
