@@ -27,3 +27,8 @@ enigo = { version = "0.3", features = ["x11rb"] }
 evdev = "0.12"
 nix = { version = "0.27", features = ["user"] }
 x11rb = "0.13"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
