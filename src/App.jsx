@@ -597,7 +597,7 @@ function App() {
   const handleMaxScrollSpeedChange = (val) => {
     const rounded = Math.round(val);
     if (!Number.isFinite(rounded)) return;
-    const max = clamp(rounded, linuxMinScrollSpeed + 1, 2000);
+    const max = clamp(rounded, linuxMinScrollSpeed + 1, 10000);
     updateScrollOutputRange(linuxMinScrollSpeed, max);
   };
 
@@ -657,8 +657,8 @@ function App() {
       setScrollSensitivity(config.scroll_sensitivity ?? 1);
       setScrollSpeed(config.scroll_speed ?? 25);
       setScrollInvert(config.scroll_invert ?? true);
-      const min = clamp(Math.round(config.linux_min_scroll_speed ?? 1), 0, 1999);
-      const max = clamp(Math.round(config.linux_max_scroll_speed ?? 100), min + 1, 2000);
+      const min = clamp(Math.round(config.linux_min_scroll_speed ?? 1), 0, 9999);
+      const max = clamp(Math.round(config.linux_max_scroll_speed ?? 100), min + 1, 10000);
       const useDefaultCurve = config.linux_scroll_curve_is_default || !config.linux_scroll_curve?.length;
       const curve = useDefaultCurve ? defaultScrollCurve : config.linux_scroll_curve;
       setLinuxMinScrollSpeed(min);
@@ -868,12 +868,12 @@ function App() {
                   <p className="setting-hint">Upper bound of the curve's output axis. Changing it rescales the curve.</p>
                   <div className="setting-row">
                     <RangeInput
-                      min={linuxMinScrollSpeed + 1} max="2000" step="1"
+                      min={linuxMinScrollSpeed + 1} max="10000" step="1"
                       value={linuxMaxScrollSpeed}
                       onChange={(e) => handleMaxScrollSpeedChange(e.target.valueAsNumber)}
                     />
                     <input
-                      type="number" min={linuxMinScrollSpeed + 1} max="2000" step="1"
+                      type="number" min={linuxMinScrollSpeed + 1} max="10000" step="1"
                       value={linuxMaxScrollSpeed}
                       onChange={(e) => handleMaxScrollSpeedChange(e.target.valueAsNumber)}
                     />

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **日本語**
 
 ### Changed
+- 大型・高解像度ディスプレイ向けに、Max Scroll Output Speed の上限を 2000 から 10000 に引き上げました。
 - 新規インストール時の G と H の初期割り当てを、Alt+← と Alt+→ のキーマクロから、それぞれ Browser Back と Browser Forward アクションに変更しました。既存の設定は変更されません。
 - Linux でタッチパッドに手のひらを置いたままにすると接触検出で誤発火することがあるため、トリガー検出の既定を接触検出から移動検出に変更。明示的に設定した検出方式はそのまま維持
 - 通常版と軽量版の設定画面で接触検出（Contact）に「Experimental」と表示
@@ -23,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **English**
 
 ### Changed
+- Increased the Max Scroll Output Speed limit from 2000 to 10000 for large or high-resolution displays.
 - On fresh installs, G and H now use the Browser Back and Browser Forward actions instead of the Alt+Left and Alt+Right key macros. Existing settings are unchanged.
 - Changed the default trigger detection on Linux from Contact to Movement because resting a palm on the touchpad could cause false triggers in Contact mode. Explicitly saved settings are unchanged.
 - Labeled Contact as Experimental in both editions.
