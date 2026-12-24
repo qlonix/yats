@@ -1,3 +1,5 @@
+mod mappings;
+mod tuning;
 use crate::keyboard_hook::{KeyboardHook, IS_PAUSED};
 #[cfg(target_os = "linux")]
 use crate::platform::LinuxPlatform as Platform;
@@ -27,6 +29,7 @@ pub enum Event {
     #[cfg(windows)]
     OpenRelease,
     Hide,
+    Activity(f32, f32),
     Update(String, String),
 }
 
@@ -54,6 +57,8 @@ struct Settings {
     release: Option<(String, String)>,
     error: Option<String>,
     quitting: bool,
+    editor: mappings::Editor,
+    tuning: tuning::Tuning,
 }
 
 pub fn run(
@@ -70,7 +75,7 @@ pub fn run(
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon.clone())
-            .with_inner_size([450.0, 390.0])
+            .with_inner_size([760.0, 680.0])
             .with_visible(show_settings || !cfg!(windows)),
         ..Default::default()
     };
@@ -90,9 +95,17 @@ pub fn run(
             #[cfg(windows)]
             let tray = crate::tray::Tray::new(icon, events.clone())?;
             let hide = events.clone();
+            let activity = events.clone();
             let ctx = cc.egui_ctx.clone();
             let shell = Arc::new(Mutex::new(Some(ShellCallbacks {
-                emit: Arc::new(move |name, _| {
+                emit: Arc::new(move |name, payload| {
+                    if name == "scroll-activity" {
+                        if let (Some(x), Some(y)) =
+                            (payload["input"].as_f64(), payload["output"].as_f64())
+                        {
+                            activity.send(Event::Activity(x as f32, y as f32));
+                        }
+                    }
                     if name == "touchpad-status" {
                         ctx.request_repaint();
                     }
@@ -124,6 +137,8 @@ pub fn run(
                 release: None,
                 error: None,
                 quitting: false,
+                editor: Default::default(),
+                tuning: Default::default(),
             }))
         }),
     )?;
@@ -146,13 +161,20 @@ impl Settings {
 }
 
 impl eframe::App for Settings {
+    fn raw_input_hook(&mut self, _: &egui::Context, input: &mut egui::RawInput) {
+        self.editor.input(input);
+    }
+
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         if cfg!(windows) && !self.quitting && ctx.input(|i| i.viewport().close_requested()) {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+            self.editor.cancel();
+            self.tuning.close();
             ctx.send_viewport_cmd(ViewportCommand::Visible(false));
         }
         while let Ok(event) = self.rx.try_recv() {
             match event {
+                Event::Activity(x, y) => self.tuning.activity(x, y),
                 #[cfg(windows)]
                 Event::Show => {
                     ctx.send_viewport_cmd(ViewportCommand::Visible(true));
@@ -161,6 +183,8 @@ impl eframe::App for Settings {
                 }
                 Event::Hide => {
                     if cfg!(windows) {
+                        self.editor.cancel();
+                        self.tuning.close();
                         ctx.send_viewport_cmd(ViewportCommand::Visible(false));
                     }
                 }
@@ -185,7 +209,7 @@ impl eframe::App for Settings {
 
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ui, |ui| {
-            egui::ScrollArea::vertical().show(ui, |ui| {
+            egui::ScrollArea::both().show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 9.0;
                 ui.horizontal(|ui| {
                     ui.heading("YATS Lite");
@@ -259,6 +283,8 @@ impl eframe::App for Settings {
                             .text("Release Delay"),
                     )
                     .changed();
+                changed |= self.editor.show(ui, &mut config, &mut self.tuning.open);
+                changed |= self.tuning.show(ui.ctx(), &mut config);
                 if changed {
                     *write_unpoison(&self.config) = config.clone();
                     sync_monitor(&self.monitor, &config);
