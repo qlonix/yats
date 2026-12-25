@@ -80,7 +80,7 @@ pub fn run(
         ..Default::default()
     };
     eframe::run_native(
-        "YATS Lite",
+        "YATS Light",
         options,
         Box::new(move |cc| {
             let (tx, rx) = mpsc::channel();
@@ -212,7 +212,7 @@ impl eframe::App for Settings {
             egui::ScrollArea::both().show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 9.0;
                 ui.horizontal(|ui| {
-                    ui.heading("YATS Lite");
+                    ui.heading("YATS Light");
                     let mut paused = IS_PAUSED.load(Ordering::SeqCst);
                     if ui.checkbox(&mut paused, "Pause").changed() {
                         self.set_paused(paused);
@@ -297,7 +297,7 @@ impl eframe::App for Settings {
                     ui.colored_label(ui.visuals().error_fg_color, message);
                 }
                 ui.separator();
-                ui.weak(concat!("yats-lite v", env!("CARGO_PKG_VERSION")));
+                ui.weak(concat!("yats-light v", env!("CARGO_PKG_VERSION")));
             });
         });
     }

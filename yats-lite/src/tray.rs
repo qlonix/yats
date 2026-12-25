@@ -25,7 +25,7 @@ impl Tray {
             .with_icon(Icon::from_rgba(icon.rgba, icon.width, icon.height)?)
             .with_menu(Box::new(menu.clone()))
             .with_menu_on_left_click(false)
-            .with_tooltip(concat!("YATS Lite Ver. ", env!("CARGO_PKG_VERSION")))
+            .with_tooltip(concat!("YATS Light Ver. ", env!("CARGO_PKG_VERSION")))
             .build()?;
 
         let clicks = events.clone();

@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**日本語**
+
+### Changed
+- Linux の軽量版と名称を統一するため、Windows の YATS Lite を YATS Light に変更しました。
+- インストーラーのファイル名を `YATS_<version>_light_x64-setup.exe` に変更しました。新しいインストーラーは既存の YATS Lite を YATS Light に自動で移行します。
+
+**English**
+
+### Changed
+- Renamed YATS Lite for Windows to YATS Light to match the Linux light edition.
+- Renamed the installer to `YATS_<version>_light_x64-setup.exe`. The new installer automatically migrates existing YATS Lite installations.
+
 ## [1.4.5] - 2026-12-25
 
 **日本語**

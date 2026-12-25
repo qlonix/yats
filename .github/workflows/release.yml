@@ -109,10 +109,10 @@ jobs:
             ~/.cargo/registry
             yats-lite/target
           key: ${{ runner.os }}-yats-lite-${{ hashFiles('yats-lite/Cargo.lock') || hashFiles('yats-lite/Cargo.toml') }}
-      - name: Build YATS Lite
+      - name: Build YATS Light
         working-directory: yats-lite
         run: cargo build --release --locked
-      - name: Build Lite installer
+      - name: Build Light installer
         run: |
           if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'tag') {
             ./yats-lite/packaging/build-installer.ps1 -Version ($env:GITHUB_REF_NAME -replace '^v', '')
@@ -128,7 +128,7 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           for attempt in {1..60}; do
             if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-              gh release upload "$GITHUB_REF_NAME" "yats-lite/target/release/YATS_${version}_lite_x64-setup.exe" --clobber
+              gh release upload "$GITHUB_REF_NAME" "yats-lite/target/release/YATS_${version}_light_x64-setup.exe" --clobber
               exit 0
             fi
             sleep 10
@@ -139,6 +139,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: YATS-windows-lite
-          path: yats-lite/target/release/YATS_*_lite_x64-setup.exe
+          name: YATS-windows-light
+          path: yats-lite/target/release/YATS_*_light_x64-setup.exe
           if-no-files-found: error

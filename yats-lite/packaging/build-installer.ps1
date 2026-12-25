@@ -15,6 +15,6 @@ if (!(Test-Path $makensis)) {
     if ($LASTEXITCODE) { throw 'NSIS installation failed' }
 }
 
-$output = "$PSScriptRoot\..\target\release\YATS_${Version}_lite_x64-setup.exe"
+$output = "$PSScriptRoot\..\target\release\YATS_${Version}_light_x64-setup.exe"
 & $makensis "/DVERSION=$Version" "/DOUTFILE=$output" "$PSScriptRoot\yats-lite.nsi"
 if ($LASTEXITCODE) { throw 'NSIS build failed' }
