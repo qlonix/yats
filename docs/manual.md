@@ -27,13 +27,15 @@ YATS は「ポインティング中である」という状態を検出してい
 |---|---|---|
 | OS | Windows 10 / 11（64bit） | 64bit ディストリビューション（glibc 2.35 以降。Ubuntu 22.04 以降相当） |
 | アーキテクチャ | x86_64 | x86_64 |
-| その他 | Microsoft Edge WebView2 ランタイム（通常は OS に含まれています） | X11（Xorg）セッション必須（Wayland では動作しません。第10章参照） |
+| その他 | Microsoft Edge WebView2 ランタイム（通常版のみ。通常は OS に含まれています） | X11（Xorg）セッション必須（Wayland では動作しません。第10章参照） |
 
 ## 3. インストール
 
 ### 3.1 Windows
 
 [Releases](https://github.com/qlonix/yats/releases) からインストーラー（`YATS_<バージョン>_x64-setup.exe`）をダウンロードして実行してください。ユーザー単位でインストールされるため、管理者権限は不要です。
+
+WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Lite（`YATS_<version>_lite_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
 
 > [!NOTE]
 > 本ソフトはデジタル署名を施していないため、Windows SmartScreen の警告（「Windows によって PC が保護されました」）が表示されることがあります。続行するには「詳細情報」をクリックし、「実行」を押してください。

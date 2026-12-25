@@ -11,7 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.5] - 2026-12-25
+
 **日本語**
+
+### Added
+- Windows 向けに egui ベースの YATS Lite を追加しました。WebView2 は不要で、管理者権限のないアカウントでも完全にオフラインでインストールできます。設定ファイルは通常版と共通です。
+- YATS Lite のマクロ記録で、各ステップを Up / Down で並べ替えたり、個別に削除したりできるようになりました。
 
 ### Changed
 - 大型・高解像度ディスプレイ向けに、Max Scroll Output Speed の上限を 2000 から 10000 に引き上げました。
@@ -22,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows 版の MSI インストーラーの提供を終了しました。今後は .exe インストーラーをご利用ください
 
 **English**
+
+### Added
+- Added YATS Lite for Windows, built with egui. It requires no WebView2, installs fully offline without administrator privileges, and shares its settings file with the regular edition.
+- In YATS Lite macro capture, you can reorder steps with Up and Down or delete individual steps.
 
 ### Changed
 - Increased the Max Scroll Output Speed limit from 2000 to 10000 for large or high-resolution displays.

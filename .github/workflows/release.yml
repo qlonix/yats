@@ -95,3 +95,50 @@ jobs:
           name: YATS-light-i386
           path: yats-light/target/deb/YATS_*_light_i386.deb
           if-no-files-found: error
+
+  build-windows-lite:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            yats-lite/target
+          key: ${{ runner.os }}-yats-lite-${{ hashFiles('yats-lite/Cargo.lock') || hashFiles('yats-lite/Cargo.toml') }}
+      - name: Build YATS Lite
+        working-directory: yats-lite
+        run: cargo build --release --locked
+      - name: Build Lite installer
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_TYPE -eq 'tag') {
+            ./yats-lite/packaging/build-installer.ps1 -Version ($env:GITHUB_REF_NAME -replace '^v', '')
+          } else {
+            ./yats-lite/packaging/build-installer.ps1
+          }
+      - name: Upload installer to release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for attempt in {1..60}; do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" "yats-lite/target/release/YATS_${version}_lite_x64-setup.exe" --clobber
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for release $GITHUB_REF_NAME" >&2
+          exit 1
+      - name: Upload installer artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: YATS-windows-lite
+          path: yats-lite/target/release/YATS_*_lite_x64-setup.exe
+          if-no-files-found: error
