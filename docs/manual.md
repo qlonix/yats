@@ -35,7 +35,7 @@ YATS は「ポインティング中である」という状態を検出してい
 
 [Releases](https://github.com/qlonix/yats/releases) からインストーラー（`YATS_<バージョン>_x64-setup.exe`）をダウンロードして実行してください。ユーザー単位でインストールされるため、管理者権限は不要です。
 
-WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Lite（`YATS_<version>_lite_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
+WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Light（`YATS_<version>_light_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
 
 > [!NOTE]
 > 本ソフトはデジタル署名を施していないため、Windows SmartScreen の警告（「Windows によって PC が保護されました」）が表示されることがあります。続行するには「詳細情報」をクリックし、「実行」を押してください。

@@ -43,7 +43,7 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
 
 インストーラー（.exe）をダウンロードして実行してください。
 
-WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Lite（`YATS_<version>_lite_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
+WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Light（`YATS_<version>_light_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
 
 > [!NOTE]
 > **「Windows によって PC が保護されました」と表示される場合**  
@@ -192,7 +192,7 @@ YATS has two trigger detection methods, contact detection and movement detection
 
 Download and run the installer (.exe).
 
-For offline installation, a non-admin account, or a system without WebView2, use YATS Lite (`YATS_<version>_lite_x64-setup.exe`). It shares its settings file with the regular edition.
+For offline installation, a non-admin account, or a system without WebView2, use YATS Light (`YATS_<version>_light_x64-setup.exe`). It shares its settings file with the regular edition.
 
 > [!NOTE]
 > **If "Windows protected your PC" appears**  

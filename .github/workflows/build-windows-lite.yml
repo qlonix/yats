@@ -1,4 +1,4 @@
-name: Build Windows Lite
+name: Build Windows Light
 
 on:
   workflow_dispatch:
@@ -18,15 +18,15 @@ jobs:
             ~/.cargo/registry
             yats-lite/target
           key: ${{ runner.os }}-yats-lite-${{ hashFiles('yats-lite/Cargo.lock') || hashFiles('yats-lite/Cargo.toml') }}
-      - name: Build YATS Lite
+      - name: Build YATS Light
         working-directory: yats-lite
         run: cargo build --release --locked
-      - name: Build Lite installer
+      - name: Build Light installer
         run: ./yats-lite/packaging/build-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: YATS-windows-lite
+          name: YATS-windows-light
           path: |
             yats-lite/target/release/yats-lite.exe
-            yats-lite/target/release/YATS_*_lite_x64-setup.exe
+            yats-lite/target/release/YATS_*_light_x64-setup.exe
           if-no-files-found: error
