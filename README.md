@@ -32,7 +32,7 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
 |---|---|---|
 | OS | Windows 10 / 11（64bit） | 通常版は 64bit ディストリビューション（glibc 2.35 以降。Ubuntu 22.04 以降相当）。32bit (i386) 向けは軽量版（yats-light、Debian 12 系） |
 | アーキテクチャ | x86_64 | x86_64（通常版）／ i386（軽量版） |
-| その他 | Microsoft Edge WebView2 ランタイム（通常は OS に含まれています） | X11（Xorg）セッション必須（Wayland では動作しません。下記「既知の制限」参照） |
+| その他 | Microsoft Edge WebView2 ランタイム（通常版のみ。通常は OS に含まれています） | X11（Xorg）セッション必須（Wayland では動作しません。下記「既知の制限」参照） |
 
 - Windows のパームリジェクションは Precision Touchpad（PTP）搭載機種で動作します。それ以外のポインティングデバイスでも、カーソル移動をトリガーとする基本機能は利用できます。
 - Linux ではデバイスアクセス権限の設定が必要です（下記「必須要件」参照）。
@@ -42,6 +42,8 @@ YATS のトリガー検出には「接触検出」と「移動検出」の2方�
 ### Windows
 
 インストーラー（.exe）をダウンロードして実行してください。
+
+WebView2 がない環境や、オフラインまたは管理者権限のないアカウントでインストールする場合は、YATS Lite（`YATS_<version>_lite_x64-setup.exe`）をご利用ください。設定ファイルは通常版と共通です。
 
 > [!NOTE]
 > **「Windows によって PC が保護されました」と表示される場合**  
@@ -179,7 +181,7 @@ YATS has two trigger detection methods, contact detection and movement detection
 |---|---|---|
 | OS | Windows 10 / 11 (64-bit) | Regular edition: 64-bit distribution (glibc 2.35 or later, equivalent to Ubuntu 22.04 or later). For 32-bit (i386), the light edition (yats-light, Debian 12 family) is the build to use |
 | Architecture | x86_64 | x86_64 (regular) / i386 (light) |
-| Other | Microsoft Edge WebView2 Runtime (normally included with the OS) | X11 (Xorg) session required (does not work on Wayland; see "Known Limitations" below) |
+| Other | Microsoft Edge WebView2 Runtime (regular edition only, normally included with the OS) | X11 (Xorg) session required (does not work on Wayland; see "Known Limitations" below) |
 
 - Palm rejection on Windows works on machines with a Precision Touchpad (PTP). The basic features, which use cursor movement as the trigger, also work with other pointing devices.
 - On Linux, device access permissions must be configured (see "Requirements" below).
@@ -189,6 +191,8 @@ YATS has two trigger detection methods, contact detection and movement detection
 ### Windows
 
 Download and run the installer (.exe).
+
+For offline installation, a non-admin account, or a system without WebView2, use YATS Lite (`YATS_<version>_lite_x64-setup.exe`). It shares its settings file with the regular edition.
 
 > [!NOTE]
 > **If "Windows protected your PC" appears**  
